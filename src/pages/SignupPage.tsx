@@ -414,15 +414,6 @@ export function SignupPage() {
                     onChange={handleFileSelect}
                   />
                 </label>
-                {previewUrl && (
-                  <button
-                    type="button"
-                    onClick={handleRemoveFile}
-                    className="mt-2 text-sm text-red-600 hover:text-red-700"
-                  >
-                    사진 삭제
-                  </button>
-                )}
                 <h2 className="text-xl font-semibold text-gray-900 mb-2 mt-4">프로필 설정</h2>
                 <p className="text-sm text-gray-600">프로필을 꾸며보세요 (선택사항)</p>
               </div>
