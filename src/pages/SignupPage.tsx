@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { UserPlus, ArrowRight, ArrowLeft, MapPin, Eye, EyeOff, User } from 'lucide-react';
+import { UserPlus, ArrowRight, ArrowLeft, MapPin, Eye, EyeOff, User, Upload, X } from 'lucide-react';
 import { regions } from '../data/regions';
 import { getCurrentRegion } from '../utils/geolocation';
 import { CustomSelect } from '../components/CustomSelect';
+import { supabase } from '../lib/supabase';
 
 export function SignupPage() {
   const [step, setStep] = useState(1);
@@ -30,6 +31,9 @@ export function SignupPage() {
   const [detectingLocation, setDetectingLocation] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string>('');
   const { signUp } = useAuth();
   const navigate = useNavigate();
 
@@ -124,27 +128,104 @@ export function SignupPage() {
 
   const handleSubmit = async () => {
     setLoading(true);
-    const { error: signUpError } = await signUp(
-      formData.email,
-      formData.password,
-      formData.nickname,
-      formData.region,
-      formData.emailNotifications,
-      formData.profileImageUrl || undefined,
-      formData.profileDescription || undefined
-    );
-    setLoading(false);
+    setUploadingImage(true);
 
-    if (signUpError) {
+    try {
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email: formData.email,
+        password: formData.password,
+      });
+
+      if (authError) throw authError;
+      if (!authData.user) throw new Error('No user returned from signup');
+
+      let profileImageUrl = formData.profileImageUrl;
+      if (selectedFile) {
+        const uploadedUrl = await uploadProfileImage(authData.user.id);
+        if (uploadedUrl) {
+          profileImageUrl = uploadedUrl;
+        }
+      }
+
+      const { error: signUpError } = await signUp(
+        formData.email,
+        formData.password,
+        formData.nickname,
+        formData.region,
+        formData.emailNotifications,
+        profileImageUrl || undefined,
+        formData.profileDescription || undefined
+      );
+
+      if (signUpError) {
+        const newErrors = { ...errors };
+        newErrors.email = signUpError.message;
+        setErrors(newErrors);
+      } else {
+        navigate('/');
+      }
+    } catch (error: any) {
       const newErrors = { ...errors };
-      newErrors.email = signUpError.message;
+      newErrors.email = error.message;
       setErrors(newErrors);
-    } else {
-      navigate('/');
+    } finally {
+      setLoading(false);
+      setUploadingImage(false);
     }
   };
 
   const [selectedCity, setSelectedCity] = useState('');
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (!file.type.startsWith('image/')) {
+        alert('이미지 파일만 업로드 가능합니다');
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        alert('파일 크기는 5MB 이하여야 합니다');
+        return;
+      }
+      setSelectedFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPreviewUrl(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemoveFile = () => {
+    setSelectedFile(null);
+    setPreviewUrl('');
+    setFormData({ ...formData, profileImageUrl: '' });
+  };
+
+  const uploadProfileImage = async (userId: string): Promise<string | null> => {
+    if (!selectedFile) return null;
+
+    try {
+      const fileExt = selectedFile.name.split('.').pop();
+      const fileName = `${userId}-${Date.now()}.${fileExt}`;
+      const filePath = `profiles/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('profile-images')
+        .upload(filePath, selectedFile);
+
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('profile-images')
+        .getPublicUrl(filePath);
+
+      return publicUrl;
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      return null;
+    }
+  };
 
   const handleDetectLocation = async () => {
     setDetectingLocation(true);
@@ -316,16 +397,38 @@ export function SignupPage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  프로필 사진 URL
+                  프로필 사진
                 </label>
-                <input
-                  type="url"
-                  value={formData.profileImageUrl}
-                  onChange={(e) => setFormData({ ...formData, profileImageUrl: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-                  placeholder="https://example.com/profile.jpg"
-                />
-                <p className="text-xs text-gray-500 mt-1">이미지 URL을 입력하세요</p>
+                {!previewUrl ? (
+                  <label className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition">
+                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                      <Upload className="w-10 h-10 text-gray-400 mb-3" />
+                      <p className="text-sm text-gray-600 mb-1">클릭하여 사진 선택</p>
+                      <p className="text-xs text-gray-500">PNG, JPG (최대 5MB)</p>
+                    </div>
+                    <input
+                      type="file"
+                      className="hidden"
+                      accept="image/*"
+                      onChange={handleFileSelect}
+                    />
+                  </label>
+                ) : (
+                  <div className="relative w-full h-40 border-2 border-gray-300 rounded-lg overflow-hidden">
+                    <img
+                      src={previewUrl}
+                      alt="프로필 미리보기"
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleRemoveFile}
+                      className="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-full hover:bg-red-600 transition"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div>
@@ -427,40 +530,42 @@ export function SignupPage() {
             </>
           )}
 
-          <div className="flex gap-3">
-            {step > 1 && (
-              <button
-                type="button"
-                onClick={() => setStep(step - 1)}
-                className="flex-1 flex items-center justify-center gap-2 bg-gray-100 text-gray-700 py-3 rounded-lg font-medium hover:bg-gray-200 transition"
-              >
-                <ArrowLeft className="w-5 h-5" />
-                이전
-              </button>
-            )}
+          <div className="space-y-3">
             {step === 2 && (
               <button
                 type="button"
                 onClick={handleNext}
                 disabled={loading}
-                className="flex-1 flex items-center justify-center gap-2 bg-gray-100 text-gray-700 py-3 rounded-lg font-medium hover:bg-gray-200 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full text-center text-sm text-gray-500 hover:text-gray-700 transition py-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 건너뛰기
               </button>
             )}
-            <button
-              type="button"
-              onClick={handleNext}
-              disabled={
-                loading ||
-                (step === 1 && !isStep1Valid()) ||
-                (step === 3 && !isStep3Valid())
-              }
-              className="flex-1 flex items-center justify-center gap-2 bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {loading ? '처리 중...' : step === totalSteps ? '가입완료' : '다음'}
-              {step < totalSteps && <ArrowRight className="w-5 h-5" />}
-            </button>
+            <div className="flex gap-3">
+              {step > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setStep(step - 1)}
+                  className="flex-1 flex items-center justify-center gap-2 bg-gray-100 text-gray-700 py-3 rounded-lg font-medium hover:bg-gray-200 transition"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                  이전
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleNext}
+                disabled={
+                  loading ||
+                  (step === 1 && !isStep1Valid()) ||
+                  (step === 3 && !isStep3Valid())
+                }
+                className="flex-1 flex items-center justify-center gap-2 bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loading ? (uploadingImage ? '업로드 중...' : '처리 중...') : step === totalSteps ? '가입완료' : '다음'}
+                {step < totalSteps && <ArrowRight className="w-5 h-5" />}
+              </button>
+            </div>
           </div>
 
           <div className="text-center">
