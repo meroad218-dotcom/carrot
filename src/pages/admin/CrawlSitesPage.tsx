@@ -265,36 +265,22 @@ export function CrawlSitesPage() {
                         )}
                       </td>
                       <td className="px-6 py-4">
-                        <span
-                          className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
+                        <button
+                          onClick={() => handleToggleActive(site)}
+                          className={`px-3 py-1 rounded-lg text-sm font-medium transition ${
                             site.is_active
-                              ? 'bg-green-100 text-green-700'
-                              : 'bg-gray-100 text-gray-600'
+                              ? 'bg-green-100 hover:bg-green-200 text-green-700'
+                              : 'bg-gray-100 hover:bg-gray-200 text-gray-600'
                           }`}
                         >
-                          {site.is_active ? '활성' : '비활성'}
-                        </span>
+                          {site.is_active ? '활성화' : '비활성화'}
+                        </button>
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-500">
                         {new Date(site.created_at).toLocaleDateString('ko-KR')}
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center justify-end gap-2">
-                          <button
-                            onClick={() => handleToggleActive(site)}
-                            className={`p-2 rounded-lg transition ${
-                              site.is_active
-                                ? 'bg-gray-100 hover:bg-gray-200 text-gray-600'
-                                : 'bg-green-100 hover:bg-green-200 text-green-600'
-                            }`}
-                            title={site.is_active ? '비활성화' : '활성화'}
-                          >
-                            {site.is_active ? (
-                              <PowerOff className="w-4 h-4" />
-                            ) : (
-                              <Power className="w-4 h-4" />
-                            )}
-                          </button>
                           <button
                             onClick={() => handleEdit(site)}
                             className="p-2 bg-blue-100 hover:bg-blue-200 text-blue-600 rounded-lg transition"
