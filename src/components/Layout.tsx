@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { regions } from '../data/regions';
 import {
-  Home,
   FileText,
   Search,
   Bell,
@@ -15,6 +14,8 @@ import {
   Settings,
   Bookmark,
   Check,
+  Calendar,
+  Megaphone,
 } from 'lucide-react';
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -58,18 +59,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
               <div className="hidden md:flex items-center gap-6">
                 <Link
-                  to="/"
+                  to="/announcements"
                   className="flex items-center gap-2 text-gray-700 hover:text-blue-600 transition"
                 >
-                  <Home className="w-5 h-5" />
-                  홈
+                  <Megaphone className="w-5 h-5" />
+                  공지사항
                 </Link>
                 <Link
-                  to="/posts"
+                  to="/festivals"
                   className="flex items-center gap-2 text-gray-700 hover:text-blue-600 transition"
                 >
-                  <FileText className="w-5 h-5" />
-                  공지사항
+                  <Calendar className="w-5 h-5" />
+                  축제
                 </Link>
                 <Link
                   to="/search"
@@ -199,20 +200,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </button>
               <hr className="my-2" />
               <Link
-                to="/"
+                to="/announcements"
                 className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg"
                 onClick={() => setShowMobileMenu(false)}
               >
-                <Home className="w-5 h-5" />
-                홈
+                <Megaphone className="w-5 h-5" />
+                공지사항
               </Link>
               <Link
-                to="/posts"
+                to="/festivals"
                 className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg"
                 onClick={() => setShowMobileMenu(false)}
               >
-                <FileText className="w-5 h-5" />
-                공지사항
+                <Calendar className="w-5 h-5" />
+                축제
               </Link>
               <Link
                 to="/search"

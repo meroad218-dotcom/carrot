@@ -11,6 +11,8 @@ import { KeywordsPage } from './pages/KeywordsPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { SearchPage } from './pages/SearchPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { AnnouncementsPage } from './pages/AnnouncementsPage';
+import { FestivalsPage } from './pages/FestivalsPage';
 import { AdminLoginPage } from './pages/admin/AdminLoginPage';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 
@@ -57,6 +59,28 @@ function App() {
               <PrivateRoute>
                 <Layout>
                   <PostsPage />
+                </Layout>
+              </PrivateRoute>
+            }
+          />
+
+          <Route
+            path="/announcements"
+            element={
+              <PrivateRoute>
+                <Layout>
+                  <AnnouncementsPage />
+                </Layout>
+              </PrivateRoute>
+            }
+          />
+
+          <Route
+            path="/festivals"
+            element={
+              <PrivateRoute>
+                <Layout>
+                  <FestivalsPage />
                 </Layout>
               </PrivateRoute>
             }
