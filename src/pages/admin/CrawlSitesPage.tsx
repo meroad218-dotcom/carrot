@@ -198,7 +198,13 @@ export function CrawlSitesPage() {
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      사이트 정보
+                      사이트 이름
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      사이트 주소
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      사이트 설명
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       하위 URL
@@ -217,23 +223,21 @@ export function CrawlSitesPage() {
                 <tbody className="bg-white divide-y divide-gray-200">
                   {sites.map(site => (
                     <tr key={site.id} className="hover:bg-gray-50 transition">
+                      <td className="px-6 py-4 text-sm font-bold text-gray-900">
+                        {site.site_name}
+                      </td>
                       <td className="px-6 py-4">
-                        <div>
-                          <h3 className="text-sm font-bold text-gray-900 mb-1">
-                            {site.site_name}
-                          </h3>
-                          <a
-                            href={site.site_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline block mb-1"
-                          >
-                            {site.site_url}
-                          </a>
-                          {site.site_description && (
-                            <p className="text-sm text-gray-600">{site.site_description}</p>
-                          )}
-                        </div>
+                        <a
+                          href={site.site_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sm text-blue-600 hover:underline"
+                        >
+                          {site.site_url}
+                        </a>
+                      </td>
+                      <td className="px-6 py-4 text-sm text-gray-600">
+                        {site.site_description || '-'}
                       </td>
                       <td className="px-6 py-4">
                         {site.sub_urls && site.sub_urls.length > 0 ? (
