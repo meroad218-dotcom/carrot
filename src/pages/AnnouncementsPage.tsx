@@ -22,11 +22,12 @@ export function AnnouncementsPage() {
       if (!region) {
         const samplePosts: Post[] = [
           {
-            id: 'sample-1',
+            id: 'sample-news-1',
             title: '서울시 도로 보수 공사 안내',
             content: '강남대로 일대 도로 보수 공사가 진행됩니다. 교통 혼잡이 예상되오니 우회 도로를 이용해 주시기 바랍니다.',
             category: 'news',
             region: '서울',
+            image_url: 'https://images.pexels.com/photos/1051838/pexels-photo-1051838.jpeg?auto=compress&cs=tinysrgb&w=800',
             view_count: 542,
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
@@ -34,7 +35,7 @@ export function AnnouncementsPage() {
             author_id: 'sample',
           },
           {
-            id: 'sample-2',
+            id: 'sample-news-2',
             title: '부산시 재활용 수거 일정 변경',
             content: '설 연휴 기간 동안 재활용 쓰레기 수거 일정이 변경됩니다. 자세한 내용은 구청 홈페이지를 확인해 주세요.',
             category: 'news',
@@ -46,11 +47,12 @@ export function AnnouncementsPage() {
             author_id: 'sample',
           },
           {
-            id: 'sample-3',
+            id: 'sample-news-3',
             title: '제주 관광지 입장료 조정 안내',
             content: '제주도 주요 관광지 입장료가 조정됩니다. 변경된 요금은 다음 달부터 적용됩니다.',
             category: 'news',
             region: '제주',
+            image_url: 'https://images.pexels.com/photos/338504/pexels-photo-338504.jpeg?auto=compress&cs=tinysrgb&w=800',
             view_count: 276,
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
@@ -90,25 +92,36 @@ export function AnnouncementsPage() {
   const PostCard = ({ post }: { post: Post }) => (
     <Link
       to={`/posts/${post.id}`}
-      className="block bg-white border border-gray-200 rounded-xl p-5 hover:shadow-md transition"
+      className="block bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-md transition"
     >
-      <div className="flex items-start justify-between gap-3 mb-3">
-        <h3 className="font-semibold text-lg text-gray-900 line-clamp-2 flex-1">{post.title}</h3>
-        <span className="px-3 py-1 rounded-full text-xs font-medium flex-shrink-0 bg-blue-100 text-blue-700">
-          공지
-        </span>
-      </div>
-      <p className="text-gray-600 line-clamp-3 mb-4">{post.content}</p>
-      <div className="flex items-center gap-4 text-sm text-gray-500">
-        <div className="flex items-center gap-1">
-          <MapPin className="w-4 h-4" />
-          {post.region}
+      {post.image_url && (
+        <div className="aspect-video w-full overflow-hidden bg-gray-100">
+          <img
+            src={post.image_url}
+            alt={post.title}
+            className="w-full h-full object-cover"
+          />
         </div>
-        <div className="flex items-center gap-1">
-          <Clock className="w-4 h-4" />
-          {new Date(post.created_at).toLocaleDateString('ko-KR')}
+      )}
+      <div className="p-5">
+        <div className="flex items-start justify-between gap-3 mb-3">
+          <h3 className="font-semibold text-lg text-gray-900 line-clamp-2 flex-1">{post.title}</h3>
+          <span className="px-3 py-1 rounded-full text-xs font-medium flex-shrink-0 bg-blue-100 text-blue-700">
+            공지
+          </span>
         </div>
-        <div className="ml-auto text-gray-400">조회 {post.view_count}</div>
+        <p className="text-gray-600 line-clamp-3 mb-4">{post.content}</p>
+        <div className="flex items-center gap-4 text-sm text-gray-500">
+          <div className="flex items-center gap-1">
+            <MapPin className="w-4 h-4" />
+            {post.region}
+          </div>
+          <div className="flex items-center gap-1">
+            <Clock className="w-4 h-4" />
+            {new Date(post.created_at).toLocaleDateString('ko-KR')}
+          </div>
+          <div className="ml-auto text-gray-400">조회 {post.view_count}</div>
+        </div>
       </div>
     </Link>
   );

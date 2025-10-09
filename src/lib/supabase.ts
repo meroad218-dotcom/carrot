@@ -26,12 +26,14 @@ export interface Post {
   content: string;
   category: 'news' | 'event';
   region: string;
+  image_url?: string;
   source_url?: string;
   source_name?: string;
   view_count: number;
   is_active: boolean;
   original_author?: string;
   created_by?: string;
+  author_id?: string;
   created_at: string;
   updated_at: string;
 }

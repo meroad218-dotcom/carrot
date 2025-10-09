@@ -27,6 +27,7 @@ export function FestivalsPage() {
             content: '올해도 어김없이 봄을 맞아 서울 곳곳에서 벚꽃 축제가 열립니다. 여의도, 석촌호수 등 주요 명소에서 다채로운 행사가 준비되어 있습니다.',
             category: 'event',
             region: '서울',
+            image_url: 'https://images.pexels.com/photos/2486168/pexels-photo-2486168.jpeg?auto=compress&cs=tinysrgb&w=800',
             view_count: 1234,
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
@@ -39,6 +40,7 @@ export function FestivalsPage() {
             content: '광안리 해수욕장에서 열리는 불꽃축제가 10월에 개최됩니다. 화려한 불꽃쇼와 함께 다양한 공연이 펼쳐질 예정입니다.',
             category: 'event',
             region: '부산',
+            image_url: 'https://images.pexels.com/photos/949592/pexels-photo-949592.jpeg?auto=compress&cs=tinysrgb&w=800',
             view_count: 987,
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
@@ -90,25 +92,36 @@ export function FestivalsPage() {
   const PostCard = ({ post }: { post: Post }) => (
     <Link
       to={`/posts/${post.id}`}
-      className="block bg-white border border-gray-200 rounded-xl p-5 hover:shadow-md transition"
+      className="block bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-md transition"
     >
-      <div className="flex items-start justify-between gap-3 mb-3">
-        <h3 className="font-semibold text-lg text-gray-900 line-clamp-2 flex-1">{post.title}</h3>
-        <span className="px-3 py-1 rounded-full text-xs font-medium flex-shrink-0 bg-green-100 text-green-700">
-          축제
-        </span>
-      </div>
-      <p className="text-gray-600 line-clamp-3 mb-4">{post.content}</p>
-      <div className="flex items-center gap-4 text-sm text-gray-500">
-        <div className="flex items-center gap-1">
-          <MapPin className="w-4 h-4" />
-          {post.region}
+      {post.image_url && (
+        <div className="aspect-video w-full overflow-hidden bg-gray-100">
+          <img
+            src={post.image_url}
+            alt={post.title}
+            className="w-full h-full object-cover"
+          />
         </div>
-        <div className="flex items-center gap-1">
-          <Clock className="w-4 h-4" />
-          {new Date(post.created_at).toLocaleDateString('ko-KR')}
+      )}
+      <div className="p-5">
+        <div className="flex items-start justify-between gap-3 mb-3">
+          <h3 className="font-semibold text-lg text-gray-900 line-clamp-2 flex-1">{post.title}</h3>
+          <span className="px-3 py-1 rounded-full text-xs font-medium flex-shrink-0 bg-green-100 text-green-700">
+            축제
+          </span>
         </div>
-        <div className="ml-auto text-gray-400">조회 {post.view_count}</div>
+        <p className="text-gray-600 line-clamp-3 mb-4">{post.content}</p>
+        <div className="flex items-center gap-4 text-sm text-gray-500">
+          <div className="flex items-center gap-1">
+            <MapPin className="w-4 h-4" />
+            {post.region}
+          </div>
+          <div className="flex items-center gap-1">
+            <Clock className="w-4 h-4" />
+            {new Date(post.created_at).toLocaleDateString('ko-KR')}
+          </div>
+          <div className="ml-auto text-gray-400">조회 {post.view_count}</div>
+        </div>
       </div>
     </Link>
   );

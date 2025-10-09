@@ -43,6 +43,7 @@ export function PostDetailPage() {
 문의: 서울시 관광과 02-2133-2222`,
             category: 'event',
             region: '서울',
+            image_url: 'https://images.pexels.com/photos/2486168/pexels-photo-2486168.jpeg?auto=compress&cs=tinysrgb&w=1200',
             view_count: 1234,
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
@@ -70,6 +71,7 @@ export function PostDetailPage() {
 문의: 부산시 문화관광과 051-888-5000`,
             category: 'event',
             region: '부산',
+            image_url: 'https://images.pexels.com/photos/949592/pexels-photo-949592.jpeg?auto=compress&cs=tinysrgb&w=1200',
             view_count: 987,
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
@@ -222,6 +224,15 @@ export function PostDetailPage() {
       </button>
 
       <article className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+        {post.image_url && (
+          <div className="w-full aspect-video overflow-hidden bg-gray-100">
+            <img
+              src={post.image_url}
+              alt={post.title}
+              className="w-full h-full object-cover"
+            />
+          </div>
+        )}
         <div className="p-8">
           <div className="flex items-start justify-between gap-4 mb-6">
             <div className="flex-1">
