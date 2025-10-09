@@ -31,7 +31,7 @@ export function SignupPage() {
   const { signUp } = useAuth();
   const navigate = useNavigate();
 
-  const totalSteps = 3;
+  const totalSteps = 2;
   const progress = (step / totalSteps) * 100;
 
   const validateEmail = (email: string): boolean => {
@@ -111,8 +111,8 @@ export function SignupPage() {
   };
 
   const handleNext = async () => {
-    if (step < totalSteps) {
-      setStep(step + 1);
+    if (step === 1) {
+      setStep(2);
     } else {
       await handleSubmit();
     }
@@ -363,28 +363,26 @@ export function SignupPage() {
                   )}
                 </div>
               </div>
-            </>
-          )}
 
-          {step === 3 && (
-            <div>
-              <label className="flex items-start space-x-3 p-4 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition">
-                <input
-                  type="checkbox"
-                  checked={formData.emailNotifications}
-                  onChange={(e) =>
-                    setFormData({ ...formData, emailNotifications: e.target.checked })
-                  }
-                  className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 mt-0.5"
-                />
-                <div>
-                  <span className="block font-medium text-gray-900 mb-1">이메일 알림 허용</span>
-                  <span className="text-sm text-gray-600">
-                    관심 키워드와 관련된 새로운 소식을 이메일로 받아보세요
-                  </span>
-                </div>
-              </label>
-            </div>
+              <div>
+                <label className="flex items-start space-x-3 p-4 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition">
+                  <input
+                    type="checkbox"
+                    checked={formData.emailNotifications}
+                    onChange={(e) =>
+                      setFormData({ ...formData, emailNotifications: e.target.checked })
+                    }
+                    className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 mt-0.5"
+                  />
+                  <div>
+                    <span className="block font-medium text-gray-900 mb-1">이메일 알림 허용</span>
+                    <span className="text-sm text-gray-600">
+                      관심 키워드와 관련된 새로운 소식을 이메일로 받아보세요
+                    </span>
+                  </div>
+                </label>
+              </div>
+            </>
           )}
 
           <div className="flex gap-3">
