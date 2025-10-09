@@ -224,15 +224,6 @@ export function PostDetailPage() {
       </button>
 
       <article className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-        {post.image_url && (
-          <div className="w-full aspect-video overflow-hidden bg-gray-100">
-            <img
-              src={post.image_url}
-              alt={post.title}
-              className="w-full h-full object-cover"
-            />
-          </div>
-        )}
         <div className="p-8">
           <div className="flex items-start justify-between gap-4 mb-6">
             <div className="flex-1">
@@ -278,6 +269,16 @@ export function PostDetailPage() {
               </button>
             )}
           </div>
+
+          {post.image_url && (
+            <div className="mb-8 rounded-lg overflow-hidden">
+              <img
+                src={post.image_url}
+                alt={post.title}
+                className="w-full h-auto"
+              />
+            </div>
+          )}
 
           <div className="prose max-w-none mb-8">
             <div className="text-gray-700 leading-relaxed whitespace-pre-wrap">{post.content}</div>
