@@ -267,13 +267,18 @@ export function CrawlSitesPage() {
                       <td className="px-6 py-4">
                         <button
                           onClick={() => handleToggleActive(site)}
-                          className={`px-3 py-1 rounded-lg text-sm font-medium transition ${
+                          className={`p-2 rounded-lg transition ${
                             site.is_active
                               ? 'bg-green-100 hover:bg-green-200 text-green-700'
                               : 'bg-gray-100 hover:bg-gray-200 text-gray-600'
                           }`}
+                          title={site.is_active ? '활성화' : '비활성화'}
                         >
-                          {site.is_active ? '활성화' : '비활성화'}
+                          {site.is_active ? (
+                            <Power className="w-4 h-4" />
+                          ) : (
+                            <PowerOff className="w-4 h-4" />
+                          )}
                         </button>
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-500">
