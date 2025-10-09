@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { UserPlus, ArrowRight, ArrowLeft, MapPin, Eye, EyeOff, User, Upload, X } from 'lucide-react';
+import { UserPlus, ArrowRight, ArrowLeft, MapPin, Eye, EyeOff, User, Upload, X, Camera, ChevronRight } from 'lucide-react';
 import { regions } from '../data/regions';
 import { getCurrentRegion } from '../utils/geolocation';
 import { CustomSelect } from '../components/CustomSelect';
@@ -388,47 +388,43 @@ export function SignupPage() {
           {step === 2 && (
             <>
               <div className="text-center mb-6">
-                <div className="inline-flex items-center justify-center w-20 h-20 bg-blue-100 rounded-full mb-4">
-                  <User className="w-10 h-10 text-blue-600" />
-                </div>
-                <h2 className="text-xl font-semibold text-gray-900 mb-2">프로필 설정</h2>
-                <p className="text-sm text-gray-600">프로필을 꾸며보세요 (선택사항)</p>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  프로필 사진
-                </label>
-                {!previewUrl ? (
-                  <label className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition">
-                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                      <Upload className="w-10 h-10 text-gray-400 mb-3" />
-                      <p className="text-sm text-gray-600 mb-1">클릭하여 사진 선택</p>
-                      <p className="text-xs text-gray-500">PNG, JPG (최대 5MB)</p>
+                <label className="relative inline-block cursor-pointer group">
+                  <div className="relative">
+                    {!previewUrl ? (
+                      <div className="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center">
+                        <User className="w-12 h-12 text-blue-600" />
+                      </div>
+                    ) : (
+                      <div className="w-24 h-24 rounded-full overflow-hidden">
+                        <img
+                          src={previewUrl}
+                          alt="프로필 미리보기"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    )}
+                    <div className="absolute bottom-0 right-0 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center border-2 border-white group-hover:bg-blue-700 transition">
+                      <Camera className="w-4 h-4 text-white" />
                     </div>
-                    <input
-                      type="file"
-                      className="hidden"
-                      accept="image/*"
-                      onChange={handleFileSelect}
-                    />
-                  </label>
-                ) : (
-                  <div className="relative w-full h-40 border-2 border-gray-300 rounded-lg overflow-hidden">
-                    <img
-                      src={previewUrl}
-                      alt="프로필 미리보기"
-                      className="w-full h-full object-cover"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleRemoveFile}
-                      className="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-full hover:bg-red-600 transition"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
                   </div>
+                  <input
+                    type="file"
+                    className="hidden"
+                    accept="image/*"
+                    onChange={handleFileSelect}
+                  />
+                </label>
+                {previewUrl && (
+                  <button
+                    type="button"
+                    onClick={handleRemoveFile}
+                    className="mt-2 text-sm text-red-600 hover:text-red-700"
+                  >
+                    사진 삭제
+                  </button>
                 )}
+                <h2 className="text-xl font-semibold text-gray-900 mb-2 mt-4">프로필 설정</h2>
+                <p className="text-sm text-gray-600">프로필을 꾸며보세요 (선택사항)</p>
               </div>
 
               <div>
@@ -438,7 +434,7 @@ export function SignupPage() {
                 <textarea
                   value={formData.profileDescription}
                   onChange={(e) => setFormData({ ...formData, profileDescription: e.target.value })}
-                  rows={4}
+                  rows={3}
                   maxLength={200}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none"
                   placeholder="자신을 소개해주세요"
@@ -532,14 +528,17 @@ export function SignupPage() {
 
           <div className="space-y-3">
             {step === 2 && (
-              <button
-                type="button"
-                onClick={handleNext}
-                disabled={loading}
-                className="w-full text-center text-sm text-gray-500 hover:text-gray-700 transition py-2 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                건너뛰기
-              </button>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  disabled={loading}
+                  className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 transition py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  건너뛰기
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
             )}
             <div className="flex gap-3">
               {step > 1 && (
