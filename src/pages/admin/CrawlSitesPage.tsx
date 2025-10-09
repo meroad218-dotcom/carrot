@@ -1,0 +1,364 @@
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, Plus, Edit2, Trash2, Power, PowerOff } from 'lucide-react';
+import { supabase } from '../../lib/supabase';
+
+interface CrawlSite {
+  id: string;
+  site_name: string;
+  site_url: string;
+  site_description: string | null;
+  sub_urls: string[] | null;
+  crawl_policy: any;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export function CrawlSitesPage() {
+  const [sites, setSites] = useState<CrawlSite[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingSite, setEditingSite] = useState<CrawlSite | null>(null);
+  const [formData, setFormData] = useState({
+    site_name: '',
+    site_url: '',
+    site_description: '',
+    sub_urls: '',
+  });
+
+  useEffect(() => {
+    loadSites();
+  }, []);
+
+  const loadSites = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('crawl_sites')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      setSites(data || []);
+    } catch (error) {
+      console.error('크롤링 사이트 로드 실패:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    try {
+      const subUrlsArray = formData.sub_urls
+        .split('\n')
+        .map(url => url.trim())
+        .filter(url => url.length > 0);
+
+      const siteData = {
+        site_name: formData.site_name,
+        site_url: formData.site_url,
+        site_description: formData.site_description || null,
+        sub_urls: subUrlsArray.length > 0 ? subUrlsArray : null,
+      };
+
+      if (editingSite) {
+        const { error } = await supabase
+          .from('crawl_sites')
+          .update(siteData)
+          .eq('id', editingSite.id);
+
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from('crawl_sites')
+          .insert([siteData]);
+
+        if (error) throw error;
+      }
+
+      setFormData({ site_name: '', site_url: '', site_description: '', sub_urls: '' });
+      setShowAddModal(false);
+      setEditingSite(null);
+      loadSites();
+    } catch (error) {
+      console.error('사이트 저장 실패:', error);
+      alert('사이트 저장에 실패했습니다.');
+    }
+  };
+
+  const handleEdit = (site: CrawlSite) => {
+    setEditingSite(site);
+    setFormData({
+      site_name: site.site_name,
+      site_url: site.site_url,
+      site_description: site.site_description || '',
+      sub_urls: site.sub_urls?.join('\n') || '',
+    });
+    setShowAddModal(true);
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('정말 삭제하시겠습니까?')) return;
+
+    try {
+      const { error } = await supabase
+        .from('crawl_sites')
+        .delete()
+        .eq('id', id);
+
+      if (error) throw error;
+      loadSites();
+    } catch (error) {
+      console.error('사이트 삭제 실패:', error);
+      alert('사이트 삭제에 실패했습니다.');
+    }
+  };
+
+  const handleToggleActive = async (site: CrawlSite) => {
+    try {
+      const { error } = await supabase
+        .from('crawl_sites')
+        .update({ is_active: !site.is_active })
+        .eq('id', site.id);
+
+      if (error) throw error;
+      loadSites();
+    } catch (error) {
+      console.error('상태 변경 실패:', error);
+      alert('상태 변경에 실패했습니다.');
+    }
+  };
+
+  const handleCloseModal = () => {
+    setShowAddModal(false);
+    setEditingSite(null);
+    setFormData({ site_name: '', site_url: '', site_description: '', sub_urls: '' });
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600">로딩 중...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <nav className="bg-gray-900 text-white p-4">
+        <div className="max-w-7xl mx-auto flex items-center gap-4">
+          <Link to="/admin" className="hover:text-gray-300">
+            <ArrowLeft className="w-6 h-6" />
+          </Link>
+          <h1 className="text-2xl font-bold">크롤링 사이트 관리</h1>
+        </div>
+      </nav>
+
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        <div className="flex justify-between items-center mb-6">
+          <p className="text-gray-600">총 {sites.length}개의 크롤링 사이트</p>
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+          >
+            <Plus className="w-5 h-5" />
+            사이트 추가
+          </button>
+        </div>
+
+        <div className="grid gap-4">
+          {sites.map(site => (
+            <div
+              key={site.id}
+              className="bg-white p-6 rounded-xl border border-gray-200 hover:shadow-md transition"
+            >
+              <div className="flex items-start justify-between">
+                <div className="flex-1">
+                  <div className="flex items-center gap-3 mb-2">
+                    <h3 className="text-xl font-bold text-gray-900">{site.site_name}</h3>
+                    <span
+                      className={`px-2 py-1 rounded text-sm font-medium ${
+                        site.is_active
+                          ? 'bg-green-100 text-green-700'
+                          : 'bg-gray-100 text-gray-600'
+                      }`}
+                    >
+                      {site.is_active ? '활성' : '비활성'}
+                    </span>
+                  </div>
+                  <a
+                    href={site.site_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-600 hover:underline mb-2 block"
+                  >
+                    {site.site_url}
+                  </a>
+                  {site.site_description && (
+                    <p className="text-gray-600 mb-2">{site.site_description}</p>
+                  )}
+                  {site.sub_urls && site.sub_urls.length > 0 && (
+                    <div className="mt-2">
+                      <p className="text-sm font-medium text-gray-700 mb-1">
+                        하위 URL ({site.sub_urls.length}개):
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {site.sub_urls.slice(0, 3).map((url, idx) => (
+                          <span
+                            key={idx}
+                            className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded"
+                          >
+                            {url}
+                          </span>
+                        ))}
+                        {site.sub_urls.length > 3 && (
+                          <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
+                            +{site.sub_urls.length - 3}개 더보기
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  <p className="text-sm text-gray-500 mt-2">
+                    등록일: {new Date(site.created_at).toLocaleDateString('ko-KR')}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => handleToggleActive(site)}
+                    className={`p-2 rounded-lg transition ${
+                      site.is_active
+                        ? 'bg-gray-100 hover:bg-gray-200 text-gray-600'
+                        : 'bg-green-100 hover:bg-green-200 text-green-600'
+                    }`}
+                    title={site.is_active ? '비활성화' : '활성화'}
+                  >
+                    {site.is_active ? (
+                      <PowerOff className="w-5 h-5" />
+                    ) : (
+                      <Power className="w-5 h-5" />
+                    )}
+                  </button>
+                  <button
+                    onClick={() => handleEdit(site)}
+                    className="p-2 bg-blue-100 hover:bg-blue-200 text-blue-600 rounded-lg transition"
+                    title="수정"
+                  >
+                    <Edit2 className="w-5 h-5" />
+                  </button>
+                  <button
+                    onClick={() => handleDelete(site.id)}
+                    className="p-2 bg-red-100 hover:bg-red-200 text-red-600 rounded-lg transition"
+                    title="삭제"
+                  >
+                    <Trash2 className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          {sites.length === 0 && (
+            <div className="text-center py-12 text-gray-500">
+              등록된 크롤링 사이트가 없습니다.
+            </div>
+          )}
+        </div>
+      </div>
+
+      {showAddModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6 border-b border-gray-200">
+              <h2 className="text-2xl font-bold text-gray-900">
+                {editingSite ? '사이트 수정' : '사이트 추가'}
+              </h2>
+            </div>
+
+            <form onSubmit={handleSubmit} className="p-6">
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    사이트 이름 *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.site_name}
+                    onChange={e => setFormData({ ...formData, site_name: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="예: 서울시 공지사항"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    사이트 URL *
+                  </label>
+                  <input
+                    type="url"
+                    required
+                    value={formData.site_url}
+                    onChange={e => setFormData({ ...formData, site_url: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="https://example.com"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    사이트 설명
+                  </label>
+                  <textarea
+                    value={formData.site_description}
+                    onChange={e =>
+                      setFormData({ ...formData, site_description: e.target.value })
+                    }
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    rows={3}
+                    placeholder="사이트에 대한 설명을 입력하세요"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    하위 URL (한 줄에 하나씩)
+                  </label>
+                  <textarea
+                    value={formData.sub_urls}
+                    onChange={e => setFormData({ ...formData, sub_urls: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
+                    rows={6}
+                    placeholder="https://example.com/page1&#10;https://example.com/page2"
+                  />
+                </div>
+              </div>
+
+              <div className="flex gap-3 mt-6">
+                <button
+                  type="submit"
+                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                >
+                  {editingSite ? '수정하기' : '추가하기'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCloseModal}
+                  className="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
+                >
+                  취소
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
