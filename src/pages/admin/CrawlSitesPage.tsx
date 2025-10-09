@@ -187,106 +187,130 @@ export function CrawlSitesPage() {
           </button>
         </div>
 
-        <div className="grid gap-4">
-          {sites.map(site => (
-            <div
-              key={site.id}
-              className="bg-white p-6 rounded-xl border border-gray-200 hover:shadow-md transition"
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-xl font-bold text-gray-900">{site.site_name}</h3>
-                    <span
-                      className={`px-2 py-1 rounded text-sm font-medium ${
-                        site.is_active
-                          ? 'bg-green-100 text-green-700'
-                          : 'bg-gray-100 text-gray-600'
-                      }`}
-                    >
-                      {site.is_active ? '활성' : '비활성'}
-                    </span>
-                  </div>
-                  <a
-                    href={site.site_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-blue-600 hover:underline mb-2 block"
-                  >
-                    {site.site_url}
-                  </a>
-                  {site.site_description && (
-                    <p className="text-gray-600 mb-2">{site.site_description}</p>
-                  )}
-                  {site.sub_urls && site.sub_urls.length > 0 && (
-                    <div className="mt-2">
-                      <p className="text-sm font-medium text-gray-700 mb-1">
-                        하위 URL ({site.sub_urls.length}개):
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {site.sub_urls.slice(0, 3).map((subUrl, idx) => (
-                          <a
-                            key={idx}
-                            href={subUrl.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded hover:bg-blue-100 hover:text-blue-600 transition cursor-pointer"
-                            title={subUrl.url}
-                          >
-                            {subUrl.name}
-                          </a>
-                        ))}
-                        {site.sub_urls.length > 3 && (
-                          <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
-                            +{site.sub_urls.length - 3}개 더보기
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                  <p className="text-sm text-gray-500 mt-2">
-                    등록일: {new Date(site.created_at).toLocaleDateString('ko-KR')}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => handleToggleActive(site)}
-                    className={`p-2 rounded-lg transition ${
-                      site.is_active
-                        ? 'bg-gray-100 hover:bg-gray-200 text-gray-600'
-                        : 'bg-green-100 hover:bg-green-200 text-green-600'
-                    }`}
-                    title={site.is_active ? '비활성화' : '활성화'}
-                  >
-                    {site.is_active ? (
-                      <PowerOff className="w-5 h-5" />
-                    ) : (
-                      <Power className="w-5 h-5" />
-                    )}
-                  </button>
-                  <button
-                    onClick={() => handleEdit(site)}
-                    className="p-2 bg-blue-100 hover:bg-blue-200 text-blue-600 rounded-lg transition"
-                    title="수정"
-                  >
-                    <Edit2 className="w-5 h-5" />
-                  </button>
-                  <button
-                    onClick={() => handleDelete(site.id)}
-                    className="p-2 bg-red-100 hover:bg-red-200 text-red-600 rounded-lg transition"
-                    title="삭제"
-                  >
-                    <Trash2 className="w-5 h-5" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-
-          {sites.length === 0 && (
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+          {sites.length === 0 ? (
             <div className="text-center py-12 text-gray-500">
               등록된 크롤링 사이트가 없습니다.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      사이트 정보
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      하위 URL
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      상태
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      등록일
+                    </th>
+                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      작업
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {sites.map(site => (
+                    <tr key={site.id} className="hover:bg-gray-50 transition">
+                      <td className="px-6 py-4">
+                        <div>
+                          <h3 className="text-sm font-bold text-gray-900 mb-1">
+                            {site.site_name}
+                          </h3>
+                          <a
+                            href={site.site_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-blue-600 hover:underline block mb-1"
+                          >
+                            {site.site_url}
+                          </a>
+                          {site.site_description && (
+                            <p className="text-sm text-gray-600">{site.site_description}</p>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        {site.sub_urls && site.sub_urls.length > 0 ? (
+                          <div className="flex flex-wrap gap-1">
+                            {site.sub_urls.slice(0, 3).map((subUrl, idx) => (
+                              <a
+                                key={idx}
+                                href={subUrl.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded hover:bg-blue-100 hover:text-blue-600 transition"
+                                title={subUrl.url}
+                              >
+                                {subUrl.name}
+                              </a>
+                            ))}
+                            {site.sub_urls.length > 3 && (
+                              <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
+                                +{site.sub_urls.length - 3}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-sm text-gray-400">-</span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4">
+                        <span
+                          className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
+                            site.is_active
+                              ? 'bg-green-100 text-green-700'
+                              : 'bg-gray-100 text-gray-600'
+                          }`}
+                        >
+                          {site.is_active ? '활성' : '비활성'}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-sm text-gray-500">
+                        {new Date(site.created_at).toLocaleDateString('ko-KR')}
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            onClick={() => handleToggleActive(site)}
+                            className={`p-2 rounded-lg transition ${
+                              site.is_active
+                                ? 'bg-gray-100 hover:bg-gray-200 text-gray-600'
+                                : 'bg-green-100 hover:bg-green-200 text-green-600'
+                            }`}
+                            title={site.is_active ? '비활성화' : '활성화'}
+                          >
+                            {site.is_active ? (
+                              <PowerOff className="w-4 h-4" />
+                            ) : (
+                              <Power className="w-4 h-4" />
+                            )}
+                          </button>
+                          <button
+                            onClick={() => handleEdit(site)}
+                            className="p-2 bg-blue-100 hover:bg-blue-200 text-blue-600 rounded-lg transition"
+                            title="수정"
+                          >
+                            <Edit2 className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(site.id)}
+                            className="p-2 bg-red-100 hover:bg-red-200 text-red-600 rounded-lg transition"
+                            title="삭제"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </div>
