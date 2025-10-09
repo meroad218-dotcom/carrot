@@ -225,13 +225,16 @@ export function CrawlSitesPage() {
                       </p>
                       <div className="flex flex-wrap gap-2">
                         {site.sub_urls.slice(0, 3).map((subUrl, idx) => (
-                          <span
+                          <a
                             key={idx}
-                            className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded"
+                            href={subUrl.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded hover:bg-blue-100 hover:text-blue-600 transition cursor-pointer"
                             title={subUrl.url}
                           >
                             {subUrl.name}
-                          </span>
+                          </a>
                         ))}
                         {site.sub_urls.length > 3 && (
                           <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
