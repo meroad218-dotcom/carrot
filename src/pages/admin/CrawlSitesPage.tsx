@@ -1,14 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Plus, Edit2, Trash2, Power, PowerOff } from 'lucide-react';
+import { ArrowLeft, Plus, Edit2, Trash2, Power, PowerOff, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+
+interface SubUrl {
+  name: string;
+  url: string;
+}
 
 interface CrawlSite {
   id: string;
   site_name: string;
   site_url: string;
   site_description: string | null;
-  sub_urls: string[] | null;
+  sub_urls: SubUrl[] | null;
   crawl_policy: any;
   is_active: boolean;
   created_at: string;
@@ -24,8 +29,8 @@ export function CrawlSitesPage() {
     site_name: '',
     site_url: '',
     site_description: '',
-    sub_urls: '',
   });
+  const [subUrls, setSubUrls] = useState<SubUrl[]>([]);
 
   useEffect(() => {
     loadSites();
@@ -51,16 +56,11 @@ export function CrawlSitesPage() {
     e.preventDefault();
 
     try {
-      const subUrlsArray = formData.sub_urls
-        .split('\n')
-        .map(url => url.trim())
-        .filter(url => url.length > 0);
-
       const siteData = {
         site_name: formData.site_name,
         site_url: formData.site_url,
         site_description: formData.site_description || null,
-        sub_urls: subUrlsArray.length > 0 ? subUrlsArray : null,
+        sub_urls: subUrls.length > 0 ? subUrls : null,
       };
 
       if (editingSite) {
@@ -78,7 +78,8 @@ export function CrawlSitesPage() {
         if (error) throw error;
       }
 
-      setFormData({ site_name: '', site_url: '', site_description: '', sub_urls: '' });
+      setFormData({ site_name: '', site_url: '', site_description: '' });
+      setSubUrls([]);
       setShowAddModal(false);
       setEditingSite(null);
       loadSites();
@@ -94,8 +95,8 @@ export function CrawlSitesPage() {
       site_name: site.site_name,
       site_url: site.site_url,
       site_description: site.site_description || '',
-      sub_urls: site.sub_urls?.join('\n') || '',
     });
+    setSubUrls(site.sub_urls || []);
     setShowAddModal(true);
   };
 
@@ -134,7 +135,22 @@ export function CrawlSitesPage() {
   const handleCloseModal = () => {
     setShowAddModal(false);
     setEditingSite(null);
-    setFormData({ site_name: '', site_url: '', site_description: '', sub_urls: '' });
+    setFormData({ site_name: '', site_url: '', site_description: '' });
+    setSubUrls([]);
+  };
+
+  const handleAddSubUrl = () => {
+    setSubUrls([...subUrls, { name: '', url: '' }]);
+  };
+
+  const handleRemoveSubUrl = (index: number) => {
+    setSubUrls(subUrls.filter((_, i) => i !== index));
+  };
+
+  const handleSubUrlChange = (index: number, field: 'name' | 'url', value: string) => {
+    const updated = [...subUrls];
+    updated[index][field] = value;
+    setSubUrls(updated);
   };
 
   if (loading) {
@@ -208,12 +224,13 @@ export function CrawlSitesPage() {
                         하위 URL ({site.sub_urls.length}개):
                       </p>
                       <div className="flex flex-wrap gap-2">
-                        {site.sub_urls.slice(0, 3).map((url, idx) => (
+                        {site.sub_urls.slice(0, 3).map((subUrl, idx) => (
                           <span
                             key={idx}
                             className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded"
+                            title={subUrl.url}
                           >
-                            {url}
+                            {subUrl.name}
                           </span>
                         ))}
                         {site.sub_urls.length > 3 && (
@@ -327,16 +344,56 @@ export function CrawlSitesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    하위 URL (한 줄에 하나씩)
-                  </label>
-                  <textarea
-                    value={formData.sub_urls}
-                    onChange={e => setFormData({ ...formData, sub_urls: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
-                    rows={6}
-                    placeholder="https://example.com/page1&#10;https://example.com/page2"
-                  />
+                  <div className="flex items-center justify-between mb-2">
+                    <label className="block text-sm font-medium text-gray-700">
+                      하위 URL
+                    </label>
+                    <button
+                      type="button"
+                      onClick={handleAddSubUrl}
+                      className="flex items-center gap-1 px-3 py-1 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                    >
+                      <Plus className="w-4 h-4" />
+                      추가
+                    </button>
+                  </div>
+
+                  {subUrls.length === 0 ? (
+                    <p className="text-sm text-gray-500 py-4 text-center bg-gray-50 rounded-lg border border-gray-200">
+                      하위 URL을 추가하려면 위의 추가 버튼을 클릭하세요
+                    </p>
+                  ) : (
+                    <div className="space-y-3 max-h-64 overflow-y-auto">
+                      {subUrls.map((subUrl, index) => (
+                        <div key={index} className="flex gap-2 items-start">
+                          <div className="flex-1 space-y-2">
+                            <input
+                              type="text"
+                              value={subUrl.name}
+                              onChange={e => handleSubUrlChange(index, 'name', e.target.value)}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                              placeholder="페이지 이름 또는 설명"
+                            />
+                            <input
+                              type="url"
+                              value={subUrl.url}
+                              onChange={e => handleSubUrlChange(index, 'url', e.target.value)}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                              placeholder="https://example.com/page"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveSubUrl(index)}
+                            className="p-2 bg-red-100 hover:bg-red-200 text-red-600 rounded-lg transition mt-0.5"
+                            title="삭제"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
