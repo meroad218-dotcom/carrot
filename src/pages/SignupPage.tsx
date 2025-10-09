@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { UserPlus, ArrowRight, ArrowLeft, MapPin, Eye, EyeOff } from 'lucide-react';
+import { UserPlus, ArrowRight, ArrowLeft, MapPin, Eye, EyeOff, User } from 'lucide-react';
 import { regions } from '../data/regions';
 import { getCurrentRegion } from '../utils/geolocation';
 import { CustomSelect } from '../components/CustomSelect';
@@ -15,6 +15,8 @@ export function SignupPage() {
     nickname: '',
     region: '',
     emailNotifications: false,
+    profileImageUrl: '',
+    profileDescription: '',
   });
   const [errors, setErrors] = useState({
     email: '',
@@ -31,7 +33,7 @@ export function SignupPage() {
   const { signUp } = useAuth();
   const navigate = useNavigate();
 
-  const totalSteps = 2;
+  const totalSteps = 3;
   const progress = (step / totalSteps) * 100;
 
   const validateEmail = (email: string): boolean => {
@@ -111,8 +113,8 @@ export function SignupPage() {
   };
 
   const handleNext = async () => {
-    if (step === 1) {
-      setStep(2);
+    if (step < totalSteps) {
+      setStep(step + 1);
     } else {
       await handleSubmit();
     }
@@ -129,7 +131,9 @@ export function SignupPage() {
       formData.password,
       formData.nickname,
       formData.region,
-      formData.emailNotifications
+      formData.emailNotifications,
+      formData.profileImageUrl || undefined,
+      formData.profileDescription || undefined
     );
     setLoading(false);
 
@@ -385,6 +389,49 @@ export function SignupPage() {
             </>
           )}
 
+          {step === 3 && (
+            <>
+              <div className="text-center mb-6">
+                <div className="inline-flex items-center justify-center w-20 h-20 bg-blue-100 rounded-full mb-4">
+                  <User className="w-10 h-10 text-blue-600" />
+                </div>
+                <h2 className="text-xl font-semibold text-gray-900 mb-2">프로필 설정</h2>
+                <p className="text-sm text-gray-600">프로필을 꾸며보세요 (선택사항)</p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  프로필 사진 URL
+                </label>
+                <input
+                  type="url"
+                  value={formData.profileImageUrl}
+                  onChange={(e) => setFormData({ ...formData, profileImageUrl: e.target.value })}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                  placeholder="https://example.com/profile.jpg"
+                />
+                <p className="text-xs text-gray-500 mt-1">이미지 URL을 입력하세요</p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  프로필 소개
+                </label>
+                <textarea
+                  value={formData.profileDescription}
+                  onChange={(e) => setFormData({ ...formData, profileDescription: e.target.value })}
+                  rows={4}
+                  maxLength={200}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none"
+                  placeholder="자신을 소개해주세요"
+                />
+                <p className="text-xs text-gray-500 mt-1 text-right">
+                  {formData.profileDescription.length} / 200
+                </p>
+              </div>
+            </>
+          )}
+
           <div className="flex gap-3">
             {step > 1 && (
               <button
@@ -394,6 +441,16 @@ export function SignupPage() {
               >
                 <ArrowLeft className="w-5 h-5" />
                 이전
+              </button>
+            )}
+            {step === 3 && (
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={loading}
+                className="flex-1 flex items-center justify-center gap-2 bg-gray-100 text-gray-700 py-3 rounded-lg font-medium hover:bg-gray-200 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loading ? '처리 중...' : '건너뛰기'}
               </button>
             )}
             <button
