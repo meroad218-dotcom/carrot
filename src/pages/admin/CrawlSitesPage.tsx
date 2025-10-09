@@ -197,25 +197,25 @@ export function CrawlSitesPage() {
               <table className="w-full">
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap" style={{minWidth: '150px'}}>
                       사이트 이름
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap" style={{minWidth: '200px'}}>
                       사이트 주소
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap" style={{minWidth: '150px'}}>
                       사이트 설명
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap" style={{minWidth: '150px'}}>
                       하위 URL
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap" style={{minWidth: '80px'}}>
                       상태
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap" style={{minWidth: '100px'}}>
                       등록일
                     </th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap" style={{minWidth: '100px'}}>
                       작업
                     </th>
                   </tr>
@@ -237,7 +237,9 @@ export function CrawlSitesPage() {
                         </a>
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-600">
-                        {site.site_description || '-'}
+                        <span className="block max-w-[150px] truncate" title={site.site_description || '-'}>
+                          {site.site_description || '-'}
+                        </span>
                       </td>
                       <td className="px-6 py-4">
                         {site.sub_urls && site.sub_urls.length > 0 ? (
