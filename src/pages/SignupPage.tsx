@@ -99,17 +99,15 @@ export function SignupPage() {
       formData.password &&
       validatePassword(formData.password) &&
       formData.confirmPassword &&
-      formData.password === formData.confirmPassword
+      formData.password === formData.confirmPassword &&
+      formData.nickname &&
+      validateNickname(formData.nickname) &&
+      nicknameChecked
     );
   };
 
-  const isStep2Valid = () => {
-    return (
-      formData.nickname &&
-      validateNickname(formData.nickname) &&
-      nicknameChecked &&
-      formData.region
-    );
+  const isStep3Valid = () => {
+    return formData.region !== '';
   };
 
   const handleNext = async () => {
@@ -266,11 +264,7 @@ export function SignupPage() {
                   )}
                 </div>
               </div>
-            </>
-          )}
 
-          {step === 2 && (
-            <>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   닉네임 *
@@ -307,7 +301,73 @@ export function SignupPage() {
                   )}
                 </div>
               </div>
+            </>
+          )}
 
+          {step === 2 && (
+            <>
+              <div className="text-center mb-6">
+                <div className="inline-flex items-center justify-center w-20 h-20 bg-blue-100 rounded-full mb-4">
+                  <User className="w-10 h-10 text-blue-600" />
+                </div>
+                <h2 className="text-xl font-semibold text-gray-900 mb-2">프로필 설정</h2>
+                <p className="text-sm text-gray-600">프로필을 꾸며보세요 (선택사항)</p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  프로필 사진 URL
+                </label>
+                <input
+                  type="url"
+                  value={formData.profileImageUrl}
+                  onChange={(e) => setFormData({ ...formData, profileImageUrl: e.target.value })}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                  placeholder="https://example.com/profile.jpg"
+                />
+                <p className="text-xs text-gray-500 mt-1">이미지 URL을 입력하세요</p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  프로필 소개
+                </label>
+                <textarea
+                  value={formData.profileDescription}
+                  onChange={(e) => setFormData({ ...formData, profileDescription: e.target.value })}
+                  rows={4}
+                  maxLength={200}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none"
+                  placeholder="자신을 소개해주세요"
+                />
+                <p className="text-xs text-gray-500 mt-1 text-right">
+                  {formData.profileDescription.length} / 200
+                </p>
+              </div>
+
+              <div>
+                <label className="flex items-start space-x-3 p-4 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition">
+                  <input
+                    type="checkbox"
+                    checked={formData.emailNotifications}
+                    onChange={(e) =>
+                      setFormData({ ...formData, emailNotifications: e.target.checked })
+                    }
+                    className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 mt-0.5"
+                  />
+                  <div>
+                    <span className="block font-medium text-gray-900 mb-1">이메일 알림 허용</span>
+                    <span className="text-sm text-gray-600">
+                      관심 키워드와 관련된 새로운 소식을 이메일로 받아보세요
+                    </span>
+                  </div>
+                </label>
+              </div>
+            </>
+          )}
+
+          {step === 3 && (
+            <>
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <label className="block text-sm font-medium text-gray-700">
@@ -359,75 +419,10 @@ export function SignupPage() {
                   {errors.region && (
                     <p className="text-sm text-red-600">{errors.region}</p>
                   )}
-                  {!errors.region && !nicknameChecked && formData.nickname && validateNickname(formData.nickname) && (
-                    <p className="text-sm text-gray-600">닉네임 중복 확인을 해주세요</p>
-                  )}
                   {!errors.region && !formData.region && selectedCity && (
                     <p className="text-sm text-gray-600">구/군을 선택해주세요</p>
                   )}
                 </div>
-              </div>
-
-              <div>
-                <label className="flex items-start space-x-3 p-4 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition">
-                  <input
-                    type="checkbox"
-                    checked={formData.emailNotifications}
-                    onChange={(e) =>
-                      setFormData({ ...formData, emailNotifications: e.target.checked })
-                    }
-                    className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 mt-0.5"
-                  />
-                  <div>
-                    <span className="block font-medium text-gray-900 mb-1">이메일 알림 허용</span>
-                    <span className="text-sm text-gray-600">
-                      관심 키워드와 관련된 새로운 소식을 이메일로 받아보세요
-                    </span>
-                  </div>
-                </label>
-              </div>
-            </>
-          )}
-
-          {step === 3 && (
-            <>
-              <div className="text-center mb-6">
-                <div className="inline-flex items-center justify-center w-20 h-20 bg-blue-100 rounded-full mb-4">
-                  <User className="w-10 h-10 text-blue-600" />
-                </div>
-                <h2 className="text-xl font-semibold text-gray-900 mb-2">프로필 설정</h2>
-                <p className="text-sm text-gray-600">프로필을 꾸며보세요 (선택사항)</p>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  프로필 사진 URL
-                </label>
-                <input
-                  type="url"
-                  value={formData.profileImageUrl}
-                  onChange={(e) => setFormData({ ...formData, profileImageUrl: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-                  placeholder="https://example.com/profile.jpg"
-                />
-                <p className="text-xs text-gray-500 mt-1">이미지 URL을 입력하세요</p>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  프로필 소개
-                </label>
-                <textarea
-                  value={formData.profileDescription}
-                  onChange={(e) => setFormData({ ...formData, profileDescription: e.target.value })}
-                  rows={4}
-                  maxLength={200}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none"
-                  placeholder="자신을 소개해주세요"
-                />
-                <p className="text-xs text-gray-500 mt-1 text-right">
-                  {formData.profileDescription.length} / 200
-                </p>
               </div>
             </>
           )}
@@ -443,14 +438,14 @@ export function SignupPage() {
                 이전
               </button>
             )}
-            {step === 3 && (
+            {step === 2 && (
               <button
                 type="button"
-                onClick={handleSubmit}
+                onClick={handleNext}
                 disabled={loading}
                 className="flex-1 flex items-center justify-center gap-2 bg-gray-100 text-gray-700 py-3 rounded-lg font-medium hover:bg-gray-200 transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? '처리 중...' : '건너뛰기'}
+                건너뛰기
               </button>
             )}
             <button
@@ -459,11 +454,11 @@ export function SignupPage() {
               disabled={
                 loading ||
                 (step === 1 && !isStep1Valid()) ||
-                (step === 2 && !isStep2Valid())
+                (step === 3 && !isStep3Valid())
               }
               className="flex-1 flex items-center justify-center gap-2 bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? '처리 중...' : step === totalSteps ? '가입하기' : '다음'}
+              {loading ? '처리 중...' : step === totalSteps ? '가입완료' : '다음'}
               {step < totalSteps && <ArrowRight className="w-5 h-5" />}
             </button>
           </div>
