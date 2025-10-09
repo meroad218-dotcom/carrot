@@ -16,7 +16,7 @@ export interface UserProfile {
   profile_description?: string;
   region: string;
   email_notifications_enabled: boolean;
-  is_admin: number;
+  is_admin: boolean;
   created_at: string;
   updated_at: string;
 }

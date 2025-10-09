@@ -46,7 +46,7 @@ export function LoginPage() {
         localStorage.removeItem('rememberedEmail');
       }
 
-      if (profile?.is_admin === 1) {
+      if (profile?.is_admin === true) {
         navigate('/admin');
       } else {
         navigate('/');
