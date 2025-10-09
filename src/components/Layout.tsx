@@ -25,6 +25,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [showRegionSelector, setShowRegionSelector] = useState(false);
   const [selectedCity, setSelectedCity] = useState('');
   const [selectedRegion, setSelectedRegion] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
 
   const handleSignOut = async () => {
@@ -41,6 +42,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
       setSelectedCity('');
       setSelectedRegion('');
       window.location.reload();
+    }
+  };
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+      setSearchQuery('');
     }
   };
 
@@ -72,13 +81,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <Calendar className="w-5 h-5" />
                   축제
                 </Link>
-                <Link
-                  to="/search"
-                  className="flex items-center gap-2 text-gray-700 hover:text-blue-600 transition"
-                >
-                  <Search className="w-5 h-5" />
-                  검색
-                </Link>
+                <form onSubmit={handleSearch} className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="검색..."
+                    className="w-64 pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                  />
+                </form>
               </div>
             </div>
 
