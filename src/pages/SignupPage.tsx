@@ -1,0 +1,426 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import { UserPlus, ArrowRight, ArrowLeft, MapPin, Eye, EyeOff } from 'lucide-react';
+import { regions } from '../data/regions';
+import { getCurrentRegion } from '../utils/geolocation';
+import { CustomSelect } from '../components/CustomSelect';
+
+export function SignupPage() {
+  const [step, setStep] = useState(1);
+  const [formData, setFormData] = useState({
+    email: '',
+    password: '',
+    confirmPassword: '',
+    nickname: '',
+    region: '',
+    emailNotifications: false,
+  });
+  const [errors, setErrors] = useState({
+    email: '',
+    password: '',
+    confirmPassword: '',
+    nickname: '',
+    region: '',
+  });
+  const [loading, setLoading] = useState(false);
+  const [nicknameChecked, setNicknameChecked] = useState(false);
+  const [detectingLocation, setDetectingLocation] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const { signUp } = useAuth();
+  const navigate = useNavigate();
+
+  const totalSteps = 3;
+  const progress = (step / totalSteps) * 100;
+
+  const validateEmail = (email: string): boolean => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
+
+  const validatePassword = (pwd: string): boolean => {
+    const hasNumber = /\d/.test(pwd);
+    const hasLetter = /[a-zA-Z]/.test(pwd);
+    const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(pwd);
+    return pwd.length >= 8 && hasNumber && hasLetter && hasSpecial;
+  };
+
+  const validateNickname = (nickname: string): boolean => {
+    const hasNoSpecial = /^[a-zA-Z0-9가-힣ㄱ-ㅎㅏ-ㅣ]+$/.test(nickname);
+    return hasNoSpecial && nickname.length <= 8 && nickname.length > 0;
+  };
+
+  useEffect(() => {
+    const newErrors = { ...errors };
+
+    if (step === 1) {
+      if (formData.email && !validateEmail(formData.email)) {
+        newErrors.email = '올바른 이메일 형식이 아닙니다';
+      } else {
+        newErrors.email = '';
+      }
+
+      if (formData.password && !validatePassword(formData.password)) {
+        newErrors.password = '비밀번호는 8자 이상, 숫자, 문자, 특수문자를 포함해야 합니다';
+      } else {
+        newErrors.password = '';
+      }
+
+      if (formData.confirmPassword && formData.password !== formData.confirmPassword) {
+        newErrors.confirmPassword = '비밀번호가 일치하지 않습니다';
+      } else {
+        newErrors.confirmPassword = '';
+      }
+    } else if (step === 2) {
+      if (formData.nickname) {
+        const hasSpecial = !/^[a-zA-Z0-9가-힣ㄱ-ㅎㅏ-ㅣ]+$/.test(formData.nickname);
+        const isTooLong = formData.nickname.length > 8;
+
+        if (hasSpecial || isTooLong) {
+          newErrors.nickname = '닉네임은 특수문자 제외, 최대 8자입니다';
+        } else {
+          newErrors.nickname = '';
+        }
+      } else {
+        newErrors.nickname = '';
+      }
+    }
+
+    setErrors(newErrors);
+  }, [formData, step]);
+
+  const isStep1Valid = () => {
+    return (
+      formData.email &&
+      validateEmail(formData.email) &&
+      formData.password &&
+      validatePassword(formData.password) &&
+      formData.confirmPassword &&
+      formData.password === formData.confirmPassword
+    );
+  };
+
+  const isStep2Valid = () => {
+    return (
+      formData.nickname &&
+      validateNickname(formData.nickname) &&
+      nicknameChecked &&
+      formData.region
+    );
+  };
+
+  const handleNext = async () => {
+    if (step < totalSteps) {
+      setStep(step + 1);
+    } else {
+      await handleSubmit();
+    }
+  };
+
+  const handleCheckNickname = async () => {
+    setNicknameChecked(true);
+  };
+
+  const handleSubmit = async () => {
+    setLoading(true);
+    const { error: signUpError } = await signUp(
+      formData.email,
+      formData.password,
+      formData.nickname,
+      formData.region,
+      formData.emailNotifications
+    );
+    setLoading(false);
+
+    if (signUpError) {
+      const newErrors = { ...errors };
+      newErrors.email = signUpError.message;
+      setErrors(newErrors);
+    } else {
+      navigate('/');
+    }
+  };
+
+  const [selectedCity, setSelectedCity] = useState('');
+
+  const handleDetectLocation = async () => {
+    setDetectingLocation(true);
+    const region = await getCurrentRegion();
+    setDetectingLocation(false);
+
+    if (region) {
+      const [city, ...districtParts] = region.split(' ');
+      const district = districtParts.join(' ');
+      setSelectedCity(city);
+      setFormData({ ...formData, region });
+    } else {
+      const newErrors = { ...errors };
+      newErrors.region = '위치를 감지할 수 없습니다. 수동으로 선택해주세요.';
+      setErrors(newErrors);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-green-50 flex items-center justify-center px-4 py-8">
+      <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8">
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <div className="inline-flex items-center justify-center w-12 h-12 bg-blue-600 rounded-xl">
+              <UserPlus className="w-6 h-6 text-white" />
+            </div>
+            <span className="text-sm text-gray-600">
+              {step} / {totalSteps}
+            </span>
+          </div>
+          <div className="w-full bg-gray-200 rounded-full h-2 mb-6">
+            <div
+              className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900">회원가입</h1>
+        </div>
+
+        <div className="space-y-6">
+          {step === 1 && (
+            <>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  이메일 *
+                </label>
+                <input
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition ${
+                    errors.email ? 'border-red-500' : 'border-gray-300'
+                  }`}
+                  placeholder="your@email.com"
+                />
+                <div className="h-5 mt-1">
+                  {errors.email && (
+                    <p className="text-sm text-red-600">{errors.email}</p>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  비밀번호 *
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    value={formData.password}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    className={`w-full px-4 py-3 pr-12 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition ${
+                      errors.password ? 'border-red-500' : 'border-gray-300'
+                    }`}
+                    placeholder="숫자, 문자, 특수문자 8자 이상"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 transition"
+                  >
+                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  </button>
+                </div>
+                <div className="h-5 mt-1">
+                  {errors.password && (
+                    <p className="text-sm text-red-600">{errors.password}</p>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  비밀번호 확인 *
+                </label>
+                <div className="relative">
+                  <input
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    value={formData.confirmPassword}
+                    onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                    className={`w-full px-4 py-3 pr-12 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition ${
+                      errors.confirmPassword ? 'border-red-500' : 'border-gray-300'
+                    }`}
+                    placeholder="비밀번호를 다시 입력하세요"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 transition"
+                  >
+                    {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  </button>
+                </div>
+                <div className="h-5 mt-1">
+                  {errors.confirmPassword && (
+                    <p className="text-sm text-red-600">{errors.confirmPassword}</p>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+
+          {step === 2 && (
+            <>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  닉네임 *
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={formData.nickname}
+                    onChange={(e) => {
+                      setFormData({ ...formData, nickname: e.target.value });
+                      setNicknameChecked(false);
+                    }}
+                    maxLength={8}
+                    className={`flex-1 px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition ${
+                      errors.nickname ? 'border-red-500' : 'border-gray-300'
+                    }`}
+                    placeholder="특수문자 제외, 최대 8자"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleCheckNickname}
+                    disabled={!formData.nickname || !validateNickname(formData.nickname)}
+                    className="px-4 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    중복확인
+                  </button>
+                </div>
+                <div className="h-5 mt-1">
+                  {errors.nickname && (
+                    <p className="text-sm text-red-600">{errors.nickname}</p>
+                  )}
+                  {nicknameChecked && !errors.nickname && (
+                    <p className="text-sm text-green-600">사용 가능한 닉네임입니다</p>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-sm font-medium text-gray-700">
+                    관심 지역 *
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleDetectLocation}
+                    disabled={detectingLocation}
+                    className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 font-medium disabled:opacity-50"
+                  >
+                    <MapPin className="w-4 h-4" />
+                    {detectingLocation ? '감지 중...' : '현재 위치'}
+                  </button>
+                </div>
+                <CustomSelect
+                  value={selectedCity}
+                  onChange={(value) => {
+                    setSelectedCity(value);
+                    setFormData({ ...formData, region: '' });
+                  }}
+                  options={[
+                    { value: '', label: '시/도 선택' },
+                    ...Object.keys(regions).map((city) => ({
+                      value: city,
+                      label: city,
+                    })),
+                  ]}
+                  placeholder="시/도 선택"
+                  className="mb-3"
+                />
+
+                {selectedCity && (
+                  <CustomSelect
+                    value={formData.region}
+                    onChange={(value) => setFormData({ ...formData, region: value })}
+                    options={[
+                      { value: '', label: '구/군 선택' },
+                      ...regions[selectedCity as keyof typeof regions]?.map((district) => ({
+                        value: `${selectedCity} ${district}`,
+                        label: district,
+                      })) || [],
+                    ]}
+                    placeholder="구/군 선택"
+                    error={!!errors.region}
+                  />
+                )}
+                <div className="h-5 mt-1">
+                  {errors.region && (
+                    <p className="text-sm text-red-600">{errors.region}</p>
+                  )}
+                  {!errors.region && !nicknameChecked && formData.nickname && validateNickname(formData.nickname) && (
+                    <p className="text-sm text-gray-600">닉네임 중복 확인을 해주세요</p>
+                  )}
+                  {!errors.region && !formData.region && selectedCity && (
+                    <p className="text-sm text-gray-600">구/군을 선택해주세요</p>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+
+          {step === 3 && (
+            <div>
+              <label className="flex items-start space-x-3 p-4 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition">
+                <input
+                  type="checkbox"
+                  checked={formData.emailNotifications}
+                  onChange={(e) =>
+                    setFormData({ ...formData, emailNotifications: e.target.checked })
+                  }
+                  className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 mt-0.5"
+                />
+                <div>
+                  <span className="block font-medium text-gray-900 mb-1">이메일 알림 허용</span>
+                  <span className="text-sm text-gray-600">
+                    관심 키워드와 관련된 새로운 소식을 이메일로 받아보세요
+                  </span>
+                </div>
+              </label>
+            </div>
+          )}
+
+          <div className="flex gap-3">
+            {step > 1 && (
+              <button
+                type="button"
+                onClick={() => setStep(step - 1)}
+                className="flex-1 flex items-center justify-center gap-2 bg-gray-100 text-gray-700 py-3 rounded-lg font-medium hover:bg-gray-200 transition"
+              >
+                <ArrowLeft className="w-5 h-5" />
+                이전
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleNext}
+              disabled={
+                loading ||
+                (step === 1 && !isStep1Valid()) ||
+                (step === 2 && !isStep2Valid())
+              }
+              className="flex-1 flex items-center justify-center gap-2 bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {loading ? '처리 중...' : step === totalSteps ? '가입하기' : '다음'}
+              {step < totalSteps && <ArrowRight className="w-5 h-5" />}
+            </button>
+          </div>
+
+          <div className="text-center">
+            <span className="text-gray-600">이미 계정이 있으신가요? </span>
+            <Link to="/login" className="text-blue-600 font-medium hover:text-blue-700">
+              로그인
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
