@@ -49,28 +49,41 @@ export function SearchPage() {
       to={`/posts/${post.id}`}
       className="block bg-white border border-gray-200 rounded-xl p-4 hover:shadow-md transition"
     >
-      <div className="flex items-start justify-between gap-3 mb-2">
-        <h3 className="font-semibold text-gray-900 line-clamp-2 flex-1">{post.title}</h3>
-        <span
-          className={`px-2 py-1 rounded text-xs font-medium flex-shrink-0 ${
-            post.category === 'event'
-              ? 'bg-green-100 text-green-700'
-              : 'bg-blue-100 text-blue-700'
-          }`}
-        >
-          {post.category === 'event' ? '행사' : '소식'}
-        </span>
-      </div>
-      <p className="text-sm text-gray-600 line-clamp-2 mb-3">{post.content}</p>
-      <div className="flex items-center gap-4 text-xs text-gray-500">
-        <div className="flex items-center gap-1">
-          <MapPin className="w-3 h-3" />
-          {post.region}
+      <div className="flex gap-3">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-start justify-between gap-3 mb-2">
+            <h3 className="font-semibold text-gray-900 line-clamp-2 flex-1">{post.title}</h3>
+            <span
+              className={`px-2 py-1 rounded text-xs font-medium flex-shrink-0 ${
+                post.category === 'event'
+                  ? 'bg-green-100 text-green-700'
+                  : 'bg-blue-100 text-blue-700'
+              }`}
+            >
+              {post.category === 'event' ? '행사' : '소식'}
+            </span>
+          </div>
+          <p className="text-sm text-gray-600 line-clamp-2 mb-3">{post.content}</p>
+          <div className="flex items-center gap-4 text-xs text-gray-500">
+            <div className="flex items-center gap-1">
+              <MapPin className="w-3 h-3" />
+              {post.region}
+            </div>
+            <div className="flex items-center gap-1">
+              <Clock className="w-3 h-3" />
+              {new Date(post.created_at).toLocaleDateString('ko-KR')}
+            </div>
+          </div>
         </div>
-        <div className="flex items-center gap-1">
-          <Clock className="w-3 h-3" />
-          {new Date(post.created_at).toLocaleDateString('ko-KR')}
-        </div>
+        {post.image_url && (
+          <div className="w-24 h-24 flex-shrink-0 rounded-lg overflow-hidden bg-gray-100">
+            <img
+              src={post.image_url}
+              alt={post.title}
+              className="w-full h-full object-cover"
+            />
+          </div>
+        )}
       </div>
     </Link>
   );

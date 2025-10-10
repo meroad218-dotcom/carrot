@@ -103,36 +103,49 @@ export function BookmarksPage() {
               className="bg-white border border-gray-200 rounded-xl p-5 hover:shadow-md transition"
             >
               <div className="flex items-start gap-4">
-                <Link to={`/posts/${post.id}`} className="flex-1">
-                  <div className="flex items-start justify-between gap-3 mb-3">
-                    <h3 className="font-semibold text-lg text-gray-900 line-clamp-2 flex-1">
-                      {post.title}
-                    </h3>
-                    <span
-                      className={`px-3 py-1 rounded-full text-xs font-medium flex-shrink-0 ${
-                        post.category === 'event'
-                          ? 'bg-green-100 text-green-700'
-                          : 'bg-blue-100 text-blue-700'
-                      }`}
-                    >
-                      {post.category === 'event' ? '행사' : '소식'}
-                    </span>
-                  </div>
-                  <p className="text-gray-600 line-clamp-2 mb-4">{post.content}</p>
-                  <div className="flex items-center gap-4 text-sm text-gray-500">
-                    <div className="flex items-center gap-1">
-                      <MapPin className="w-4 h-4" />
-                      {post.region}
+                <Link to={`/posts/${post.id}`} className="flex-1 min-w-0">
+                  <div className="flex gap-4">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-3 mb-3">
+                        <h3 className="font-semibold text-lg text-gray-900 line-clamp-2 flex-1">
+                          {post.title}
+                        </h3>
+                        <span
+                          className={`px-3 py-1 rounded-full text-xs font-medium flex-shrink-0 ${
+                            post.category === 'event'
+                              ? 'bg-green-100 text-green-700'
+                              : 'bg-blue-100 text-blue-700'
+                          }`}
+                        >
+                          {post.category === 'event' ? '행사' : '소식'}
+                        </span>
+                      </div>
+                      <p className="text-gray-600 line-clamp-2 mb-4">{post.content}</p>
+                      <div className="flex items-center gap-4 text-sm text-gray-500">
+                        <div className="flex items-center gap-1">
+                          <MapPin className="w-4 h-4" />
+                          {post.region}
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Clock className="w-4 h-4" />
+                          {new Date(post.created_at).toLocaleDateString('ko-KR')}
+                        </div>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1">
-                      <Clock className="w-4 h-4" />
-                      {new Date(post.created_at).toLocaleDateString('ko-KR')}
-                    </div>
+                    {post.image_url && (
+                      <div className="w-32 h-32 flex-shrink-0 rounded-lg overflow-hidden bg-gray-100">
+                        <img
+                          src={post.image_url}
+                          alt={post.title}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    )}
                   </div>
                 </Link>
                 <button
                   onClick={() => removeBookmark(post.id)}
-                  className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition"
+                  className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition flex-shrink-0"
                   title="북마크 제거"
                 >
                   <Trash2 className="w-5 h-5" />
