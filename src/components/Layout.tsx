@@ -30,7 +30,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const handleSignOut = async () => {
     await signOut();
-    navigate('/login');
+    navigate('/');
   };
 
   const handleRegionChange = async () => {
@@ -178,12 +178,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   </button>
                 </>
               ) : (
-                <Link
-                  to="/login"
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-                >
-                  로그인
-                </Link>
+                <>
+                  <Link
+                    to="/login"
+                    className="hidden md:inline-flex px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                  >
+                    로그인
+                  </Link>
+                  <button
+                    onClick={() => setShowMobileMenu(true)}
+                    className="md:hidden p-2 hover:bg-gray-100 rounded-lg"
+                  >
+                    <Menu className="w-6 h-6 text-gray-700" />
+                  </button>
+                </>
               )}
             </div>
           </div>
@@ -242,41 +250,57 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <Search className="w-5 h-5" />
                 검색
               </Link>
-              <Link
-                to="/profile"
-                className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg"
-                onClick={() => setShowMobileMenu(false)}
-              >
-                <User className="w-5 h-5" />
-                마이페이지
-              </Link>
-              <Link
-                to="/bookmarks"
-                className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg"
-                onClick={() => setShowMobileMenu(false)}
-              >
-                <Bookmark className="w-5 h-5" />
-                북마크
-              </Link>
-              <Link
-                to="/keywords"
-                className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg"
-                onClick={() => setShowMobileMenu(false)}
-              >
-                <Settings className="w-5 h-5" />
-                알림 키워드
-              </Link>
-              <hr className="my-2" />
-              <button
-                onClick={() => {
-                  handleSignOut();
-                  setShowMobileMenu(false);
-                }}
-                className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg w-full text-left text-red-600"
-              >
-                <LogOut className="w-5 h-5" />
-                로그아웃
-              </button>
+              {user ? (
+                <>
+                  <Link
+                    to="/profile"
+                    className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg"
+                    onClick={() => setShowMobileMenu(false)}
+                  >
+                    <User className="w-5 h-5" />
+                    마이페이지
+                  </Link>
+                  <Link
+                    to="/bookmarks"
+                    className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg"
+                    onClick={() => setShowMobileMenu(false)}
+                  >
+                    <Bookmark className="w-5 h-5" />
+                    북마크
+                  </Link>
+                  <Link
+                    to="/keywords"
+                    className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg"
+                    onClick={() => setShowMobileMenu(false)}
+                  >
+                    <Settings className="w-5 h-5" />
+                    알림 키워드
+                  </Link>
+                  <hr className="my-2" />
+                  <button
+                    onClick={() => {
+                      handleSignOut();
+                      setShowMobileMenu(false);
+                    }}
+                    className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg w-full text-left text-red-600"
+                  >
+                    <LogOut className="w-5 h-5" />
+                    로그아웃
+                  </button>
+                </>
+              ) : (
+                <>
+                  <hr className="my-2" />
+                  <Link
+                    to="/login"
+                    className="flex items-center gap-3 p-3 bg-blue-600 text-white hover:bg-blue-700 rounded-lg"
+                    onClick={() => setShowMobileMenu(false)}
+                  >
+                    <User className="w-5 h-5" />
+                    로그인
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </>
