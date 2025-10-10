@@ -131,17 +131,11 @@ export function SignupPage() {
     setUploadingImage(true);
 
     try {
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: formData.email,
-        password: formData.password,
-      });
-
-      if (authError) throw authError;
-      if (!authData.user) throw new Error('No user returned from signup');
-
       let profileImageUrl = formData.profileImageUrl;
+
       if (selectedFile) {
-        const uploadedUrl = await uploadProfileImage(authData.user.id);
+        const tempUserId = `temp_${Date.now()}`;
+        const uploadedUrl = await uploadProfileImage(tempUserId);
         if (uploadedUrl) {
           profileImageUrl = uploadedUrl;
         }
