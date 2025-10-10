@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { supabase, Post } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { ChevronRight, TrendingUp, Clock, MapPin, ChevronLeft } from 'lucide-react';
@@ -7,6 +7,7 @@ import { getCurrentRegion } from '../utils/geolocation';
 
 export function HomePage() {
   const { profile } = useAuth();
+  const [searchParams] = useSearchParams();
   const [popularPosts, setPopularPosts] = useState<Post[]>([]);
   const [recentPosts, setRecentPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
@@ -15,10 +16,11 @@ export function HomePage() {
 
   useEffect(() => {
     initializeRegionAndLoadPosts();
-  }, [profile]);
+  }, [profile, searchParams]);
 
   const initializeRegionAndLoadPosts = async () => {
-    let region = profile?.region;
+    const urlRegion = searchParams.get('region');
+    let region = urlRegion || profile?.region;
 
     if (!region) {
       const gpsRegion = await getCurrentRegion();
@@ -26,6 +28,8 @@ export function HomePage() {
         setDetectedRegion(gpsRegion);
         region = gpsRegion;
       }
+    } else if (urlRegion) {
+      setDetectedRegion(urlRegion);
     }
 
     loadPosts(region || '');
@@ -261,20 +265,22 @@ export function HomePage() {
     <div className="max-w-7xl mx-auto px-8 py-16">
       <ServiceBanner />
 
-      {!profile && detectedRegion && (
+      {detectedRegion && (
         <div className="mb-6 bg-blue-50 border border-blue-200 rounded-xl p-4">
           <div className="flex items-start gap-3">
             <MapPin className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
             <div className="flex-1">
               <p className="text-sm text-blue-900">
-                현재 위치가 <strong>{detectedRegion}</strong>로 감지되었습니다.
+                현재 선택된 지역: <strong>{detectedRegion}</strong>
               </p>
-              <p className="text-xs text-blue-700 mt-1">
-                <Link to="/signup" className="underline hover:text-blue-800">
-                  회원가입
-                </Link>
-                하고 관심 키워드 알림을 받아보세요!
-              </p>
+              {!profile && (
+                <p className="text-xs text-blue-700 mt-1">
+                  <Link to="/signup" className="underline hover:text-blue-800">
+                    회원가입
+                  </Link>
+                  하고 관심 키워드 알림을 받아보세요!
+                </p>
+              )}
             </div>
           </div>
         </div>

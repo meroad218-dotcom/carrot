@@ -36,12 +36,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const handleRegionChange = async () => {
     if (!selectedRegion) return;
 
-    const { error } = await updateProfile({ region: selectedRegion });
-    if (!error) {
+    if (user) {
+      const { error } = await updateProfile({ region: selectedRegion });
+      if (!error) {
+        setShowRegionSelector(false);
+        setSelectedCity('');
+        setSelectedRegion('');
+        window.location.reload();
+      }
+    } else {
       setShowRegionSelector(false);
       setSelectedCity('');
       setSelectedRegion('');
-      window.location.reload();
+      navigate(`/?region=${encodeURIComponent(selectedRegion)}`);
     }
   };
 

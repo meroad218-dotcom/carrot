@@ -71,11 +71,9 @@ function App() {
           <Route
             path="/"
             element={
-              <PrivateRoute>
-                <Layout>
-                  <HomePage />
-                </Layout>
-              </PrivateRoute>
+              <Layout>
+                <HomePage />
+              </Layout>
             }
           />
 
