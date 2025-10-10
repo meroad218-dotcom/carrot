@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { regions } from '../data/regions';
 import {
-  Home,
   FileText,
   Search,
   Bell,
@@ -15,6 +14,8 @@ import {
   Settings,
   Bookmark,
   Check,
+  Calendar,
+  Megaphone,
 } from 'lucide-react';
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -24,6 +25,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [showRegionSelector, setShowRegionSelector] = useState(false);
   const [selectedCity, setSelectedCity] = useState('');
   const [selectedRegion, setSelectedRegion] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
 
   const handleSignOut = async () => {
@@ -43,6 +45,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+      setSearchQuery('');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       <nav className="bg-white border-b border-gray-200 sticky top-0 z-50">
@@ -58,26 +68,29 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
               <div className="hidden md:flex items-center gap-6">
                 <Link
-                  to="/"
+                  to="/announcements"
                   className="flex items-center gap-2 text-gray-700 hover:text-blue-600 transition"
                 >
-                  <Home className="w-5 h-5" />
-                  홈
-                </Link>
-                <Link
-                  to="/posts"
-                  className="flex items-center gap-2 text-gray-700 hover:text-blue-600 transition"
-                >
-                  <FileText className="w-5 h-5" />
+                  <Megaphone className="w-5 h-5" />
                   공지사항
                 </Link>
                 <Link
-                  to="/search"
+                  to="/festivals"
                   className="flex items-center gap-2 text-gray-700 hover:text-blue-600 transition"
                 >
-                  <Search className="w-5 h-5" />
-                  검색
+                  <Calendar className="w-5 h-5" />
+                  축제
                 </Link>
+                <form onSubmit={handleSearch} className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="검색..."
+                    className="w-64 pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                  />
+                </form>
               </div>
             </div>
 
@@ -199,20 +212,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </button>
               <hr className="my-2" />
               <Link
-                to="/"
+                to="/announcements"
                 className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg"
                 onClick={() => setShowMobileMenu(false)}
               >
-                <Home className="w-5 h-5" />
-                홈
+                <Megaphone className="w-5 h-5" />
+                공지사항
               </Link>
               <Link
-                to="/posts"
+                to="/festivals"
                 className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg"
                 onClick={() => setShowMobileMenu(false)}
               >
-                <FileText className="w-5 h-5" />
-                공지사항
+                <Calendar className="w-5 h-5" />
+                축제
               </Link>
               <Link
                 to="/search"

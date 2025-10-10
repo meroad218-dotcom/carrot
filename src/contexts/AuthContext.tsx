@@ -82,7 +82,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     password: string,
     nickname: string,
     region: string,
-    emailNotifications: boolean
+    emailNotifications: boolean,
+    profileImageUrl?: string,
+    profileDescription?: string
   ) => {
     try {
       const { data: authData, error: authError } = await supabase.auth.signUp({
@@ -93,14 +95,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (authError) throw authError;
       if (!authData.user) throw new Error('No user returned from signup');
 
+      const profileData: any = {
+        id: authData.user.id,
+        nickname,
+        region,
+        email_notifications_enabled: emailNotifications,
+      };
+
+      if (profileImageUrl) profileData.profile_image_url = profileImageUrl;
+      if (profileDescription) profileData.profile_description = profileDescription;
+
       const { error: profileError } = await supabase
         .from('users')
-        .insert({
-          id: authData.user.id,
-          nickname,
-          region,
-          email_notifications_enabled: emailNotifications,
-        });
+        .insert(profileData);
 
       if (profileError) throw profileError;
 

@@ -22,6 +22,105 @@ export function PostDetailPage() {
 
   const loadPost = async () => {
     try {
+      if (id?.startsWith('sample-')) {
+        const samplePosts: Record<string, Post> = {
+          'sample-1': {
+            id: 'sample-1',
+            title: '서울 벚꽃 축제 개최 안내',
+            content: `올해도 어김없이 봄을 맞아 서울 곳곳에서 벚꽃 축제가 열립니다.
+
+주요 명소:
+• 여의도 윤중로 - 벚꽃 터널과 야경
+• 석촌호수 - 잠실 타워와 함께하는 벚꽃 풍경
+• 남산 순환로 - 서울 시내를 조망하며 즐기는 벚꽃길
+• 경의선 숲길 - 도심 속 벚꽃 산책로
+
+각 명소에서는 벚꽃 시즌 동안 다양한 공연과 체험 행사가 준비되어 있습니다.
+가족, 친구, 연인과 함께 아름다운 봄을 만끽해보세요!
+
+일정: 4월 초부터 중순까지 (개화 시기에 따라 변동)
+입장료: 무료
+문의: 서울시 관광과 02-2133-2222`,
+            category: 'event',
+            region: '서울',
+            image_url: 'https://images.pexels.com/photos/2486168/pexels-photo-2486168.jpeg?auto=compress&cs=tinysrgb&w=1200',
+            view_count: 1234,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+            is_active: true,
+            author_id: 'sample',
+            source_url: 'https://www.seoul.go.kr',
+            source_name: '서울시청',
+            original_author: '서울시 관광과',
+          },
+          'sample-2': {
+            id: 'sample-2',
+            title: '부산 불꽃축제 일정 공지',
+            content: `광안리 해수욕장에서 열리는 부산 불꽃축제가 10월에 개최됩니다.
+
+축제 하이라이트:
+• 화려한 불꽃쇼 - 약 80,000발의 불꽃이 밤하늘을 수놓습니다
+• 해상 레이저쇼 - 광안대교를 배경으로 펼쳐지는 레이저 공연
+• K-POP 콘서트 - 유명 가수들의 특별 공연
+• 푸드 페스티벌 - 부산의 다양한 먹거리 체험
+
+전국에서 가장 큰 규모의 불꽃축제로, 매년 100만 명 이상의 관람객이 찾는 대표 축제입니다.
+
+일정: 10월 중순 (정확한 날짜는 추후 공지)
+장소: 광안리 해수욕장 일대
+문의: 부산시 문화관광과 051-888-5000`,
+            category: 'event',
+            region: '부산',
+            image_url: 'https://images.pexels.com/photos/949592/pexels-photo-949592.jpeg?auto=compress&cs=tinysrgb&w=1200',
+            view_count: 987,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+            is_active: true,
+            author_id: 'sample',
+            source_url: 'https://www.busan.go.kr',
+            source_name: '부산시청',
+            original_author: '부산시 문화관광과',
+          },
+          'sample-3': {
+            id: 'sample-3',
+            title: '제주 유채꽃 축제 안내',
+            content: `제주 전역에서 유채꽃이 만개했습니다. 노란 유채꽃 물결을 배경으로 봄의 정취를 느껴보세요.
+
+추천 유채꽃 명소:
+• 가시리 유채꽃 단지 - 제주에서 가장 넓은 유채꽃밭
+• 섭지코지 - 바다와 유채꽃의 조화
+• 산방산 유채꽃밭 - 산과 들판의 아름다운 풍경
+• 성산일출봉 주변 - 일출과 유채꽃을 함께 감상
+
+기간 중에는 유채꽃 사진 콘테스트, 전통 먹거리 장터, 농산물 직거래 장터 등 다양한 이벤트가 진행됩니다.
+
+기간: 3월 말부터 4월 말까지
+입장료: 무료
+주차: 주요 명소마다 주차장 운영
+문의: 제주관광공사 064-740-6000`,
+            category: 'event',
+            region: '제주',
+            view_count: 756,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+            is_active: true,
+            author_id: 'sample',
+            source_url: 'https://www.visitjeju.net',
+            source_name: '제주관광공사',
+            original_author: '제주관광공사',
+          },
+        };
+
+        const samplePost = samplePosts[id];
+        if (samplePost) {
+          setPost(samplePost);
+        } else {
+          setPost(null);
+        }
+        setLoading(false);
+        return;
+      }
+
       const { data, error } = await supabase
         .from('posts')
         .select('*')
@@ -56,7 +155,7 @@ export function PostDetailPage() {
   };
 
   const incrementViewCount = async () => {
-    if (!id) return;
+    if (!id || id.startsWith('sample-')) return;
 
     try {
       await supabase.rpc('increment_view_count', { post_id: id });
@@ -170,6 +269,16 @@ export function PostDetailPage() {
               </button>
             )}
           </div>
+
+          {post.image_url && (
+            <div className="mb-8 rounded-lg overflow-hidden">
+              <img
+                src={post.image_url}
+                alt={post.title}
+                className="w-full h-auto"
+              />
+            </div>
+          )}
 
           <div className="prose max-w-none mb-8">
             <div className="text-gray-700 leading-relaxed whitespace-pre-wrap">{post.content}</div>

@@ -33,6 +33,52 @@ export function HomePage() {
 
   const loadPosts = async (region: string) => {
     try {
+      if (!region) {
+        // 지역이 없으면 임시 샘플 데이터 표시
+        const samplePosts: Post[] = [
+          {
+            id: 'sample-1',
+            title: '서울 벚꽃 축제 개최 안내',
+            content: '올해도 어김없이 봄을 맞아 서울 곳곳에서 벚꽃 축제가 열립니다. 여의도, 석촌호수 등 주요 명소에서 다채로운 행사가 준비되어 있습니다.',
+            category: 'event',
+            region: '서울',
+            view_count: 1234,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+            is_active: true,
+            author_id: 'sample',
+          },
+          {
+            id: 'sample-2',
+            title: '부산 불꽃축제 일정 공지',
+            content: '광안리 해수욕장에서 열리는 불꽃축제가 10월에 개최됩니다. 화려한 불꽃쇼와 함께 다양한 공연이 펼쳐질 예정입니다.',
+            category: 'event',
+            region: '부산',
+            view_count: 987,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+            is_active: true,
+            author_id: 'sample',
+          },
+          {
+            id: 'sample-3',
+            title: '제주 유채꽃 축제 안내',
+            content: '제주 전역에서 유채꽃이 만개했습니다. 노란 유채꽃 물결을 배경으로 봄의 정취를 느껴보세요.',
+            category: 'event',
+            region: '제주',
+            view_count: 756,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+            is_active: true,
+            author_id: 'sample',
+          },
+        ];
+        setPopularPosts(samplePosts);
+        setRecentPosts(samplePosts);
+        setLoading(false);
+        return;
+      }
+
       const oneMonthAgo = new Date();
       oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
 
@@ -240,15 +286,7 @@ export function HomePage() {
             <ChevronRight className="w-6 h-6" />
           </Link>
         </div>
-        {!currentRegion ? (
-          <div className="text-center py-12 bg-gray-50 rounded-xl">
-            <MapPin className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <p className="text-gray-600 mb-2">지역을 설정하고 공지사항을 확인하세요</p>
-            <Link to="/signup" className="text-blue-600 hover:text-blue-700 font-medium">
-              회원가입하기
-            </Link>
-          </div>
-        ) : popularPosts.length === 0 ? (
+        {popularPosts.length === 0 ? (
           <div className="text-center py-12 bg-gray-50 rounded-xl">
             <p className="text-gray-600">아직 공지사항이 없습니다</p>
           </div>
@@ -272,15 +310,7 @@ export function HomePage() {
             <ChevronRight className="w-6 h-6" />
           </Link>
         </div>
-        {!currentRegion ? (
-          <div className="text-center py-12 bg-gray-50 rounded-xl">
-            <MapPin className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <p className="text-gray-600 mb-2">지역을 설정하고 공지사항을 확인하세요</p>
-            <Link to="/signup" className="text-blue-600 hover:text-blue-700 font-medium">
-              회원가입하기
-            </Link>
-          </div>
-        ) : recentPosts.length === 0 ? (
+        {recentPosts.length === 0 ? (
           <div className="text-center py-12 bg-gray-50 rounded-xl">
             <p className="text-gray-600">아직 공지사항이 없습니다</p>
           </div>
