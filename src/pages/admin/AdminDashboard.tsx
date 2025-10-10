@@ -1,13 +1,29 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { FileText, Globe, BarChart } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { FileText, Globe, BarChart, LogOut } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
 
 export function AdminDashboard() {
+  const { signOut } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate('/login');
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       <nav className="bg-gray-900 text-white p-4">
-        <div className="max-w-7xl mx-auto">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
           <h1 className="text-2xl font-bold">관리자 대시보드</h1>
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-2 px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-lg transition"
+          >
+            <LogOut className="w-5 h-5" />
+            로그아웃
+          </button>
         </div>
       </nav>
 

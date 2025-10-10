@@ -34,7 +34,7 @@ export function LoginPage() {
     }
 
     setLoading(true);
-    const { error: signInError } = await signIn(email, password);
+    const { error: signInError, profile } = await signIn(email, password);
     setLoading(false);
 
     if (signInError) {
@@ -45,7 +45,12 @@ export function LoginPage() {
       } else {
         localStorage.removeItem('rememberedEmail');
       }
-      navigate('/');
+
+      if (profile?.is_admin === true) {
+        navigate('/admin');
+      } else {
+        navigate('/');
+      }
     }
   };
 

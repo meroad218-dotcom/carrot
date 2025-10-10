@@ -15,6 +15,7 @@ import { AnnouncementsPage } from './pages/AnnouncementsPage';
 import { FestivalsPage } from './pages/FestivalsPage';
 import { AdminLoginPage } from './pages/admin/AdminLoginPage';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
+import { CrawlSitesPage } from './pages/admin/CrawlSitesPage';
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -31,6 +32,31 @@ function PrivateRoute({ children }: { children: React.ReactNode }) {
   }
 
   return user ? <>{children}</> : <Navigate to="/login" />;
+}
+
+function AdminRoute({ children }: { children: React.ReactNode }) {
+  const { user, profile, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600">로딩 중...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/login" />;
+  }
+
+  if (!profile?.is_admin) {
+    return <Navigate to="/" />;
+  }
+
+  return <>{children}</>;
 }
 
 function App() {
@@ -155,9 +181,18 @@ function App() {
           <Route
             path="/admin"
             element={
-              <PrivateRoute>
+              <AdminRoute>
                 <AdminDashboard />
-              </PrivateRoute>
+              </AdminRoute>
+            }
+          />
+
+          <Route
+            path="/admin/crawl-sites"
+            element={
+              <AdminRoute>
+                <CrawlSitesPage />
+              </AdminRoute>
             }
           />
         </Routes>
