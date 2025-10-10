@@ -95,6 +95,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (authError) throw authError;
       if (!authData.user) throw new Error('No user returned from signup');
 
+      if (!authData.session) {
+        throw new Error('No session created. Please check your email confirmation settings.');
+      }
+
       const profileData: any = {
         id: authData.user.id,
         nickname,
@@ -109,10 +113,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .from('users')
         .insert(profileData);
 
-      if (profileError) throw profileError;
+      if (profileError) {
+        console.error('Profile creation error:', profileError);
+        throw profileError;
+      }
+
+      await loadProfile(authData.user.id);
 
       return { error: null };
     } catch (error) {
+      console.error('SignUp error:', error);
       return { error: error as Error };
     }
   };
