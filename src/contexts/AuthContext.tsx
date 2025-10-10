@@ -155,7 +155,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    console.log('AuthContext: signOut called');
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      console.error('AuthContext: signOut error:', error);
+    } else {
+      console.log('AuthContext: signOut successful');
+    }
   };
 
   const updateProfile = async (updates: Partial<UserProfile>) => {

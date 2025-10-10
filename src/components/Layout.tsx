@@ -29,7 +29,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
 
   const handleSignOut = async () => {
+    console.log('Signing out...');
     await signOut();
+    console.log('Signed out, navigating to home...');
     navigate('/');
   };
 
