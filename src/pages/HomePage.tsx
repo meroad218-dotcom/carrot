@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { Box, Container, Flex, Grid, Heading, Text, Button, Spinner, Badge, Card, Icon, IconButton } from '@chakra-ui/react';
 import { supabase, Post } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { ChevronRight, TrendingUp, Clock, MapPin, ChevronLeft } from 'lucide-react';
@@ -38,7 +39,6 @@ export function HomePage() {
   const loadPosts = async (region: string) => {
     try {
       if (!region) {
-        // 지역이 없으면 임시 샘플 데이터 표시
         const samplePosts: Post[] = [
           {
             id: 'sample-1',
@@ -117,19 +117,19 @@ export function HomePage() {
       number: 1,
       title: '지역 선택',
       description: '관심있는 지역의 소식을 확인하세요',
-      gradient: 'from-blue-600 to-blue-500',
+      gradient: 'linear(to-r, blue.600, blue.500)',
     },
     {
       number: 2,
       title: '행사 확인',
       description: '해당 지역의 다양한 행사를 둘러보세요',
-      gradient: 'from-green-600 to-green-500',
+      gradient: 'linear(to-r, green.600, green.500)',
     },
     {
       number: 3,
       title: '키워드 알림',
       description: '관심 키워드를 설정하고 이메일 알림을 받으세요',
-      gradient: 'from-orange-600 to-orange-500',
+      gradient: 'linear(to-r, orange.600, orange.500)',
     },
   ];
 
@@ -150,197 +150,288 @@ export function HomePage() {
   };
 
   const ServiceBanner = () => (
-    <div className="relative overflow-hidden mb-20 group">
-      <div
-        className="flex transition-transform duration-500 ease-out"
-        style={{ transform: `translateX(-${currentSlide * 100}%)` }}
+    <Box position="relative" overflow="hidden" mb="20" role="group">
+      <Flex
+        transition="transform 0.5s ease-out"
+        transform={`translateX(-${currentSlide * 100}%)`}
       >
         {slides.map((slide, index) => (
-          <div
+          <Box
             key={index}
-            className={`min-w-full bg-gradient-to-r ${slide.gradient} text-white py-32 px-16 flex items-center justify-center`}
+            minW="full"
+            bgGradient={slide.gradient}
+            color="white"
+            py="32"
+            px="16"
           >
-            <div className="max-w-3xl">
-              <h2 className="text-5xl font-bold mb-12 leading-tight">날좋아하니?당근</h2>
-              <div className="flex items-start gap-8">
-                <div className="w-24 h-24 bg-white/20 rounded-3xl flex items-center justify-center flex-shrink-0">
-                  <span className="text-5xl font-bold">{slide.number}</span>
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-4xl font-bold mb-4 leading-tight">{slide.title}</h3>
-                  <p className="text-white/90 text-2xl leading-relaxed">{slide.description}</p>
-                </div>
-              </div>
-            </div>
-          </div>
+            <Container maxW="3xl">
+              <Heading size="6xl" mb="12">
+                날좋아하니?당근
+              </Heading>
+              <Flex align="flex-start" gap="8">
+                <Flex
+                  w="24"
+                  h="24"
+                  bg="whiteAlpha.200"
+                  rounded="3xl"
+                  align="center"
+                  justify="center"
+                  flexShrink="0"
+                >
+                  <Text fontSize="5xl" fontWeight="bold">
+                    {slide.number}
+                  </Text>
+                </Flex>
+                <Box flex="1">
+                  <Heading size="5xl" mb="4">
+                    {slide.title}
+                  </Heading>
+                  <Text fontSize="2xl" color="whiteAlpha.900">
+                    {slide.description}
+                  </Text>
+                </Box>
+              </Flex>
+            </Container>
+          </Box>
         ))}
-      </div>
+      </Flex>
 
-      <button
+      <IconButton
         onClick={prevSlide}
-        className="absolute left-8 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center backdrop-blur-sm transition opacity-0 group-hover:opacity-100"
+        position="absolute"
+        left="8"
+        top="50%"
+        transform="translateY(-50%)"
+        w="12"
+        h="12"
+        bg="whiteAlpha.200"
+        _hover={{ bg: 'whiteAlpha.300' }}
+        rounded="full"
+        backdropFilter="blur(8px)"
+        opacity="0"
+        _groupHover={{ opacity: 1 }}
+        aria-label="Previous slide"
       >
-        <ChevronLeft className="w-7 h-7 text-white" />
-      </button>
+        <Icon fontSize="xl" color="white">
+          <ChevronLeft />
+        </Icon>
+      </IconButton>
 
-      <button
+      <IconButton
         onClick={nextSlide}
-        className="absolute right-8 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center backdrop-blur-sm transition opacity-0 group-hover:opacity-100"
+        position="absolute"
+        right="8"
+        top="50%"
+        transform="translateY(-50%)"
+        w="12"
+        h="12"
+        bg="whiteAlpha.200"
+        _hover={{ bg: 'whiteAlpha.300' }}
+        rounded="full"
+        backdropFilter="blur(8px)"
+        opacity="0"
+        _groupHover={{ opacity: 1 }}
+        aria-label="Next slide"
       >
-        <ChevronRight className="w-7 h-7 text-white" />
-      </button>
+        <Icon fontSize="xl" color="white">
+          <ChevronRight />
+        </Icon>
+      </IconButton>
 
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-3">
+      <Flex
+        position="absolute"
+        bottom="8"
+        left="50%"
+        transform="translateX(-50%)"
+        gap="3"
+      >
         {slides.map((_, index) => (
-          <button
+          <Button
             key={index}
             onClick={() => setCurrentSlide(index)}
-            className={`h-2 rounded-full transition ${
-              currentSlide === index ? 'bg-white w-10' : 'bg-white/50 w-2'
-            }`}
+            h="2"
+            rounded="full"
+            bg={currentSlide === index ? 'white' : 'whiteAlpha.500'}
+            w={currentSlide === index ? '10' : '2'}
+            minW="0"
+            p="0"
+            _hover={{ bg: currentSlide === index ? 'white' : 'whiteAlpha.700' }}
           />
         ))}
-      </div>
-    </div>
+      </Flex>
+    </Box>
   );
 
   const PostCard = ({ post }: { post: Post }) => (
-    <Link
+    <Card.Root
+      as={Link}
       to={`/posts/${post.id}`}
-      className="block bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-lg transition-shadow"
+      _hover={{ shadow: 'lg' }}
+      transition="all 0.2s"
     >
-      <div className="flex gap-4">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-3 mb-3">
-            <h3 className="font-bold text-gray-900 line-clamp-2 flex-1 text-lg">{post.title}</h3>
-            <span
-              className={`px-2 py-1 rounded text-xs font-medium flex-shrink-0 ${
-                post.category === 'event'
-                  ? 'bg-green-100 text-green-700'
-                  : 'bg-blue-100 text-blue-700'
-              }`}
-            >
-              {post.category === 'event' ? '행사' : '소식'}
-            </span>
-          </div>
-          <p className="text-base text-gray-600 line-clamp-2 mb-4">{post.content}</p>
-          <div className="flex items-center gap-4 text-sm text-gray-500">
-            <div className="flex items-center gap-1.5">
-              <MapPin className="w-4 h-4" />
-              {post.region}
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Clock className="w-4 h-4" />
-              {new Date(post.created_at).toLocaleDateString('ko-KR')}
-            </div>
-          </div>
-        </div>
-        {post.image_url && (
-          <div className="w-32 h-32 flex-shrink-0 rounded-lg overflow-hidden bg-gray-100">
-            <img
-              src={post.image_url}
-              alt={post.title}
-              className="w-full h-full object-cover"
-            />
-          </div>
-        )}
-      </div>
-    </Link>
+      <Card.Body p="6">
+        <Flex gap="4">
+          <Box flex="1" minW="0">
+            <Flex justify="space-between" align="flex-start" gap="3" mb="3">
+              <Heading size="lg" color="gray.900" noOfLines={2} flex="1">
+                {post.title}
+              </Heading>
+              <Badge
+                colorPalette={post.category === 'event' ? 'green' : 'blue'}
+                flexShrink="0"
+              >
+                {post.category === 'event' ? '행사' : '소식'}
+              </Badge>
+            </Flex>
+            <Text fontSize="md" color="gray.600" noOfLines={2} mb="4">
+              {post.content}
+            </Text>
+            <Flex align="center" gap="4" fontSize="sm" color="gray.500">
+              <Flex align="center" gap="1.5">
+                <Icon fontSize="md">
+                  <MapPin />
+                </Icon>
+                {post.region}
+              </Flex>
+              <Flex align="center" gap="1.5">
+                <Icon fontSize="md">
+                  <Clock />
+                </Icon>
+                {new Date(post.created_at).toLocaleDateString('ko-KR')}
+              </Flex>
+            </Flex>
+          </Box>
+          {post.image_url && (
+            <Box w="32" h="32" flexShrink="0" rounded="lg" overflow="hidden" bg="gray.100">
+              <img
+                src={post.image_url}
+                alt={post.title}
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+            </Box>
+          )}
+        </Flex>
+      </Card.Body>
+    </Card.Root>
   );
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">로딩 중...</p>
-        </div>
-      </div>
+      <Flex align="center" justify="center" minH="100vh">
+        <Box textAlign="center">
+          <Spinner size="xl" colorPalette="blue" mb="4" />
+          <Text color="gray.600">로딩 중...</Text>
+        </Box>
+      </Flex>
     );
   }
 
   const currentRegion = profile?.region || detectedRegion;
 
   return (
-    <div className="max-w-7xl mx-auto px-8 py-16">
+    <Container maxW="7xl" px="8" py="16">
       <ServiceBanner />
 
       {detectedRegion && (
-        <div className="mb-6 bg-blue-50 border border-blue-200 rounded-xl p-4">
-          <div className="flex items-start gap-3">
-            <MapPin className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
-            <div className="flex-1">
-              <p className="text-sm text-blue-900">
+        <Box mb="6" bg="blue.50" borderWidth="1px" borderColor="blue.200" rounded="xl" p="4">
+          <Flex align="flex-start" gap="3">
+            <Icon fontSize="lg" color="blue.600" mt="0.5" flexShrink="0">
+              <MapPin />
+            </Icon>
+            <Box flex="1">
+              <Text fontSize="sm" color="blue.900">
                 현재 선택된 지역: <strong>{detectedRegion}</strong>
-              </p>
+              </Text>
               {!profile && (
-                <p className="text-xs text-blue-700 mt-1">
-                  <Link to="/signup" className="underline hover:text-blue-800">
+                <Text fontSize="xs" color="blue.700" mt="1">
+                  <Link to="/signup" style={{ textDecoration: 'underline' }}>
                     회원가입
                   </Link>
                   하고 관심 키워드 알림을 받아보세요!
-                </p>
+                </Text>
               )}
-            </div>
-          </div>
-        </div>
+            </Box>
+          </Flex>
+        </Box>
       )}
 
       {currentRegion && (
-        <div className="mb-12 flex items-center gap-3 text-gray-700">
-          <MapPin className="w-6 h-6 text-gray-500" />
-          <span className="font-semibold text-xl">{currentRegion}</span>
-          <span className="text-gray-500 text-xl">지역의 공지사항</span>
-        </div>
+        <Flex align="center" gap="3" color="gray.700" mb="12">
+          <Icon fontSize="xl" color="gray.500">
+            <MapPin />
+          </Icon>
+          <Text fontWeight="semibold" fontSize="xl">
+            {currentRegion}
+          </Text>
+          <Text color="gray.500" fontSize="xl">
+            지역의 공지사항
+          </Text>
+        </Flex>
       )}
 
-      <section className="mb-24">
-        <div className="flex items-center justify-between mb-10">
-          <h2 className="text-4xl font-bold text-gray-900">축제 정보</h2>
-          <Link
+      <Box as="section" mb="24">
+        <Flex justify="space-between" align="center" mb="10">
+          <Heading size="5xl" color="gray.900">
+            축제 정보
+          </Heading>
+          <Button
+            as={Link}
             to="/posts?sort=popular"
-            className="flex items-center gap-1 text-gray-700 hover:text-gray-900 font-semibold text-lg"
+            variant="ghost"
+            colorPalette="gray"
+            fontSize="lg"
+            fontWeight="semibold"
           >
             더보기
-            <ChevronRight className="w-6 h-6" />
-          </Link>
-        </div>
+            <Icon ml="1" fontSize="xl">
+              <ChevronRight />
+            </Icon>
+          </Button>
+        </Flex>
         {popularPosts.length === 0 ? (
-          <div className="text-center py-12 bg-gray-50 rounded-xl">
-            <p className="text-gray-600">아직 공지사항이 없습니다</p>
-          </div>
+          <Box textAlign="center" py="12" bg="gray.50" rounded="xl">
+            <Text color="gray.600">아직 공지사항이 없습니다</Text>
+          </Box>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <Grid gap="6" templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }}>
             {popularPosts.map((post) => (
               <PostCard key={post.id} post={post} />
             ))}
-          </div>
+          </Grid>
         )}
-      </section>
+      </Box>
 
-      <section>
-        <div className="flex items-center justify-between mb-10">
-          <h2 className="text-4xl font-bold text-gray-900">공지사항 정보</h2>
-          <Link
+      <Box as="section">
+        <Flex justify="space-between" align="center" mb="10">
+          <Heading size="5xl" color="gray.900">
+            공지사항 정보
+          </Heading>
+          <Button
+            as={Link}
             to="/posts"
-            className="flex items-center gap-1 text-gray-700 hover:text-gray-900 font-semibold text-lg"
+            variant="ghost"
+            colorPalette="gray"
+            fontSize="lg"
+            fontWeight="semibold"
           >
             더보기
-            <ChevronRight className="w-6 h-6" />
-          </Link>
-        </div>
+            <Icon ml="1" fontSize="xl">
+              <ChevronRight />
+            </Icon>
+          </Button>
+        </Flex>
         {recentPosts.length === 0 ? (
-          <div className="text-center py-12 bg-gray-50 rounded-xl">
-            <p className="text-gray-600">아직 공지사항이 없습니다</p>
-          </div>
+          <Box textAlign="center" py="12" bg="gray.50" rounded="xl">
+            <Text color="gray.600">아직 공지사항이 없습니다</Text>
+          </Box>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <Grid gap="6" templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }}>
             {recentPosts.map((post) => (
               <PostCard key={post.id} post={post} />
             ))}
-          </div>
+          </Grid>
         )}
-      </section>
-    </div>
+      </Box>
+    </Container>
   );
 }
