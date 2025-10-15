@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Box, Container, Flex, Button, IconButton, Icon, Menu, Input, HStack, VStack, Text, Separator } from '@chakra-ui/react';
 import { useAuth } from '../contexts/AuthContext';
 import { regions } from '../data/regions';
+import { CustomSelect } from './CustomSelect';
 import {
   FileText,
   Search,
   Bell,
   User,
   LogOut,
-  Menu,
+  Menu as MenuIcon,
   X,
   MapPin,
   Settings,
@@ -17,10 +19,12 @@ import {
   Calendar,
   Megaphone,
 } from 'lucide-react';
+import { DialogRoot, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogBody, DialogFooter, DialogCloseTrigger } from '@chakra-ui/react';
+import { DrawerRoot, DrawerTrigger, DrawerContent, DrawerHeader, DrawerTitle, DrawerBody, DrawerCloseTrigger } from '@chakra-ui/react';
+import { MenuRoot, MenuTrigger, MenuContent, MenuItem } from '@chakra-ui/react';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { user, profile, signOut, updateProfile } = useAuth();
-  const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [showRegionSelector, setShowRegionSelector] = useState(false);
   const [selectedCity, setSelectedCity] = useState('');
@@ -63,288 +67,388 @@ export function Layout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <nav className="bg-white border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-8">
-              <Link to="/" className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-green-600 rounded-lg"></div>
-                <span className="font-bold text-xl text-gray-900 hidden sm:inline">
-                  날좋아하니?당근
-                </span>
+    <Box minH="100vh" bg="gray.50">
+      <Box
+        as="nav"
+        bg="white"
+        borderBottomWidth="1px"
+        borderColor="gray.200"
+        position="sticky"
+        top="0"
+        zIndex="50"
+      >
+        <Container maxW="7xl" px="4">
+          <Flex align="center" justify="space-between" h="16">
+            <Flex align="center" gap="8">
+              <Link to="/">
+                <Flex align="center" gap="2">
+                  <Box
+                    w="8"
+                    h="8"
+                    bgGradient="linear(to-br, blue.600, green.600)"
+                    rounded="lg"
+                  />
+                  <Text
+                    fontWeight="bold"
+                    fontSize="xl"
+                    color="gray.900"
+                    display={{ base: 'none', sm: 'inline' }}
+                  >
+                    날좋아하니?당근
+                  </Text>
+                </Flex>
               </Link>
 
-              <div className="hidden md:flex items-center gap-6">
-                <Link
-                  to="/announcements"
-                  className="flex items-center gap-2 text-gray-700 hover:text-blue-600 transition"
-                >
-                  <Megaphone className="w-5 h-5" />
-                  공지사항
+              <HStack gap="6" display={{ base: 'none', md: 'flex' }}>
+                <Link to="/announcements">
+                  <Flex align="center" gap="2" color="gray.700" _hover={{ color: 'blue.600' }}>
+                    <Icon fontSize="lg">
+                      <Megaphone />
+                    </Icon>
+                    <Text>공지사항</Text>
+                  </Flex>
                 </Link>
-                <Link
-                  to="/festivals"
-                  className="flex items-center gap-2 text-gray-700 hover:text-blue-600 transition"
-                >
-                  <Calendar className="w-5 h-5" />
-                  축제
+                <Link to="/festivals">
+                  <Flex align="center" gap="2" color="gray.700" _hover={{ color: 'blue.600' }}>
+                    <Icon fontSize="lg">
+                      <Calendar />
+                    </Icon>
+                    <Text>축제</Text>
+                  </Flex>
                 </Link>
-                <form onSubmit={handleSearch} className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                  <input
+                <Box as="form" onSubmit={handleSearch} position="relative">
+                  <Icon
+                    position="absolute"
+                    left="3"
+                    top="50%"
+                    transform="translateY(-50%)"
+                    fontSize="sm"
+                    color="gray.400"
+                  >
+                    <Search />
+                  </Icon>
+                  <Input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="검색..."
-                    className="w-64 pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                    w="64"
+                    pl="10"
+                    pr="4"
+                    py="2"
+                    size="sm"
                   />
-                </form>
-              </div>
-            </div>
+                </Box>
+              </HStack>
+            </Flex>
 
-            <div className="flex items-center gap-4">
-              <button
+            <Flex align="center" gap="4">
+              <Button
                 onClick={() => setShowRegionSelector(true)}
-                className="hidden sm:flex items-center gap-2 px-3 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition"
+                display={{ base: 'none', sm: 'flex' }}
+                variant="subtle"
+                colorPalette="gray"
+                size="sm"
               >
-                <MapPin className="w-4 h-4 text-gray-600" />
-                <span className="text-sm font-medium text-gray-700">
+                <Icon fontSize="md" color="gray.600">
+                  <MapPin />
+                </Icon>
+                <Text fontSize="sm" fontWeight="medium" color="gray.700">
                   {profile?.region || '지역 선택'}
-                </span>
-              </button>
+                </Text>
+              </Button>
 
               {user ? (
                 <>
-                  <Link to="/notifications" className="relative p-2 hover:bg-gray-100 rounded-lg">
-                    <Bell className="w-5 h-5 text-gray-700" />
-                  </Link>
-
-                  <div className="hidden md:block relative">
-                    <button
-                      onClick={() => setShowProfileMenu(!showProfileMenu)}
-                      className="flex items-center gap-2 p-2 hover:bg-gray-100 rounded-lg"
-                    >
-                      <User className="w-5 h-5 text-gray-700" />
-                    </button>
-
-                    {showProfileMenu && (
-                      <>
-                        <div
-                          className="fixed inset-0 z-10"
-                          onClick={() => setShowProfileMenu(false)}
-                        />
-                        <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-20">
-                          <Link
-                            to="/profile"
-                            className="flex items-center gap-2 px-4 py-2 hover:bg-gray-50"
-                            onClick={() => setShowProfileMenu(false)}
-                          >
-                            <User className="w-4 h-4" />
-                            마이페이지
-                          </Link>
-                          <Link
-                            to="/bookmarks"
-                            className="flex items-center gap-2 px-4 py-2 hover:bg-gray-50"
-                            onClick={() => setShowProfileMenu(false)}
-                          >
-                            <Bookmark className="w-4 h-4" />
-                            북마크
-                          </Link>
-                          <Link
-                            to="/keywords"
-                            className="flex items-center gap-2 px-4 py-2 hover:bg-gray-50"
-                            onClick={() => setShowProfileMenu(false)}
-                          >
-                            <Settings className="w-4 h-4" />
-                            알림 키워드
-                          </Link>
-                          <hr className="my-2" />
-                          <button
-                            onClick={handleSignOut}
-                            className="flex items-center gap-2 px-4 py-2 hover:bg-gray-50 w-full text-left text-red-600"
-                          >
-                            <LogOut className="w-4 h-4" />
-                            로그아웃
-                          </button>
-                        </div>
-                      </>
-                    )}
-                  </div>
-
-                  <button
-                    onClick={() => setShowMobileMenu(true)}
-                    className="md:hidden p-2 hover:bg-gray-100 rounded-lg"
+                  <IconButton
+                    as={Link}
+                    to="/notifications"
+                    variant="ghost"
+                    size="sm"
+                    aria-label="Notifications"
                   >
-                    <Menu className="w-6 h-6 text-gray-700" />
-                  </button>
+                    <Icon fontSize="lg" color="gray.700">
+                      <Bell />
+                    </Icon>
+                  </IconButton>
+
+                  <Box display={{ base: 'none', md: 'block' }}>
+                    <MenuRoot>
+                      <MenuTrigger asChild>
+                        <IconButton variant="ghost" size="sm" aria-label="Profile menu">
+                          <Icon fontSize="lg" color="gray.700">
+                            <User />
+                          </Icon>
+                        </IconButton>
+                      </MenuTrigger>
+                      <MenuContent>
+                        <MenuItem value="profile" asChild>
+                          <Link to="/profile">
+                            <Flex align="center" gap="2">
+                              <Icon fontSize="md">
+                                <User />
+                              </Icon>
+                              <Text>마이페이지</Text>
+                            </Flex>
+                          </Link>
+                        </MenuItem>
+                        <MenuItem value="bookmarks" asChild>
+                          <Link to="/bookmarks">
+                            <Flex align="center" gap="2">
+                              <Icon fontSize="md">
+                                <Bookmark />
+                              </Icon>
+                              <Text>북마크</Text>
+                            </Flex>
+                          </Link>
+                        </MenuItem>
+                        <MenuItem value="keywords" asChild>
+                          <Link to="/keywords">
+                            <Flex align="center" gap="2">
+                              <Icon fontSize="md">
+                                <Settings />
+                              </Icon>
+                              <Text>알림 키워드</Text>
+                            </Flex>
+                          </Link>
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem value="logout" onClick={handleSignOut} color="red.600">
+                          <Flex align="center" gap="2">
+                            <Icon fontSize="md">
+                              <LogOut />
+                            </Icon>
+                            <Text>로그아웃</Text>
+                          </Flex>
+                        </MenuItem>
+                      </MenuContent>
+                    </MenuRoot>
+                  </Box>
+
+                  <IconButton
+                    onClick={() => setShowMobileMenu(true)}
+                    display={{ base: 'flex', md: 'none' }}
+                    variant="ghost"
+                    size="sm"
+                    aria-label="Menu"
+                  >
+                    <Icon fontSize="xl" color="gray.700">
+                      <MenuIcon />
+                    </Icon>
+                  </IconButton>
                 </>
               ) : (
                 <>
-                  <Link
+                  <Button
+                    as={Link}
                     to="/login"
-                    className="hidden md:inline-flex px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                    colorPalette="blue"
+                    size="sm"
+                    display={{ base: 'none', md: 'inline-flex' }}
                   >
                     로그인
-                  </Link>
-                  <button
+                  </Button>
+                  <IconButton
                     onClick={() => setShowMobileMenu(true)}
-                    className="md:hidden p-2 hover:bg-gray-100 rounded-lg"
+                    display={{ base: 'flex', md: 'none' }}
+                    variant="ghost"
+                    size="sm"
+                    aria-label="Menu"
                   >
-                    <Menu className="w-6 h-6 text-gray-700" />
-                  </button>
+                    <Icon fontSize="xl" color="gray.700">
+                      <MenuIcon />
+                    </Icon>
+                  </IconButton>
                 </>
               )}
-            </div>
-          </div>
-        </div>
-      </nav>
+            </Flex>
+          </Flex>
+        </Container>
+      </Box>
 
-      {showMobileMenu && (
-        <>
-          <div
-            className="fixed inset-0 bg-black/50 z-40 md:hidden"
-            onClick={() => setShowMobileMenu(false)}
-          />
-          <div className="fixed top-0 right-0 bottom-0 w-80 bg-white z-50 md:hidden shadow-xl">
-            <div className="p-4 border-b border-gray-200 flex items-center justify-between">
-              <span className="font-semibold text-lg">메뉴</span>
-              <button onClick={() => setShowMobileMenu(false)} className="p-2 hover:bg-gray-100 rounded-lg">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="p-4 space-y-2">
-              <button
+      <DrawerRoot open={showMobileMenu} onOpenChange={(e) => setShowMobileMenu(e.open)} placement="end">
+        <DrawerContent display={{ base: 'block', md: 'none' }}>
+          <DrawerHeader borderBottomWidth="1px">
+            <DrawerTitle>메뉴</DrawerTitle>
+            <DrawerCloseTrigger />
+          </DrawerHeader>
+          <DrawerBody p="4">
+            <VStack gap="2" align="stretch">
+              <Button
                 onClick={() => {
                   setShowMobileMenu(false);
                   setShowRegionSelector(true);
                 }}
-                className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg w-full text-left"
+                variant="ghost"
+                justifyContent="flex-start"
+                p="3"
               >
-                <MapPin className="w-5 h-5" />
-                <div>
-                  <div className="text-xs text-gray-500">현재 지역</div>
-                  <div className="font-medium">{profile?.region || '지역 선택'}</div>
-                </div>
-              </button>
-              <hr className="my-2" />
-              <Link
+                <Flex align="center" gap="3" w="full">
+                  <Icon fontSize="lg">
+                    <MapPin />
+                  </Icon>
+                  <Box textAlign="left">
+                    <Text fontSize="xs" color="gray.500">
+                      현재 지역
+                    </Text>
+                    <Text fontWeight="medium">{profile?.region || '지역 선택'}</Text>
+                  </Box>
+                </Flex>
+              </Button>
+              <Separator />
+              <Button
+                as={Link}
                 to="/announcements"
-                className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg"
+                variant="ghost"
+                justifyContent="flex-start"
+                p="3"
                 onClick={() => setShowMobileMenu(false)}
               >
-                <Megaphone className="w-5 h-5" />
+                <Icon fontSize="lg">
+                  <Megaphone />
+                </Icon>
                 공지사항
-              </Link>
-              <Link
+              </Button>
+              <Button
+                as={Link}
                 to="/festivals"
-                className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg"
+                variant="ghost"
+                justifyContent="flex-start"
+                p="3"
                 onClick={() => setShowMobileMenu(false)}
               >
-                <Calendar className="w-5 h-5" />
+                <Icon fontSize="lg">
+                  <Calendar />
+                </Icon>
                 축제
-              </Link>
-              <Link
+              </Button>
+              <Button
+                as={Link}
                 to="/search"
-                className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg"
+                variant="ghost"
+                justifyContent="flex-start"
+                p="3"
                 onClick={() => setShowMobileMenu(false)}
               >
-                <Search className="w-5 h-5" />
+                <Icon fontSize="lg">
+                  <Search />
+                </Icon>
                 검색
-              </Link>
+              </Button>
               {user ? (
                 <>
-                  <Link
+                  <Button
+                    as={Link}
                     to="/profile"
-                    className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg"
+                    variant="ghost"
+                    justifyContent="flex-start"
+                    p="3"
                     onClick={() => setShowMobileMenu(false)}
                   >
-                    <User className="w-5 h-5" />
+                    <Icon fontSize="lg">
+                      <User />
+                    </Icon>
                     마이페이지
-                  </Link>
-                  <Link
+                  </Button>
+                  <Button
+                    as={Link}
                     to="/bookmarks"
-                    className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg"
+                    variant="ghost"
+                    justifyContent="flex-start"
+                    p="3"
                     onClick={() => setShowMobileMenu(false)}
                   >
-                    <Bookmark className="w-5 h-5" />
+                    <Icon fontSize="lg">
+                      <Bookmark />
+                    </Icon>
                     북마크
-                  </Link>
-                  <Link
+                  </Button>
+                  <Button
+                    as={Link}
                     to="/keywords"
-                    className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg"
+                    variant="ghost"
+                    justifyContent="flex-start"
+                    p="3"
                     onClick={() => setShowMobileMenu(false)}
                   >
-                    <Settings className="w-5 h-5" />
+                    <Icon fontSize="lg">
+                      <Settings />
+                    </Icon>
                     알림 키워드
-                  </Link>
-                  <hr className="my-2" />
-                  <button
+                  </Button>
+                  <Separator />
+                  <Button
                     onClick={() => {
                       handleSignOut();
                       setShowMobileMenu(false);
                     }}
-                    className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg w-full text-left text-red-600"
+                    variant="ghost"
+                    justifyContent="flex-start"
+                    p="3"
+                    colorPalette="red"
                   >
-                    <LogOut className="w-5 h-5" />
+                    <Icon fontSize="lg">
+                      <LogOut />
+                    </Icon>
                     로그아웃
-                  </button>
+                  </Button>
                 </>
               ) : (
                 <>
-                  <hr className="my-2" />
-                  <Link
+                  <Separator />
+                  <Button
+                    as={Link}
                     to="/login"
-                    className="flex items-center gap-3 p-3 bg-blue-600 text-white hover:bg-blue-700 rounded-lg"
+                    colorPalette="blue"
+                    p="3"
                     onClick={() => setShowMobileMenu(false)}
                   >
-                    <User className="w-5 h-5" />
+                    <Icon fontSize="lg">
+                      <User />
+                    </Icon>
                     로그인
-                  </Link>
+                  </Button>
                 </>
               )}
-            </div>
-          </div>
-        </>
-      )}
+            </VStack>
+          </DrawerBody>
+        </DrawerContent>
+      </DrawerRoot>
 
-      {showRegionSelector && (
-        <>
-          <div
-            className="fixed inset-0 bg-black/50 z-40"
-            onClick={() => {
-              setShowRegionSelector(false);
-              setSelectedCity('');
-              setSelectedRegion('');
-            }}
-          />
-          <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-white rounded-2xl shadow-xl z-50 p-6">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-gray-900">지역 선택</h2>
-              <button
-                onClick={() => {
-                  setShowRegionSelector(false);
-                  setSelectedCity('');
-                  setSelectedRegion('');
-                }}
-                className="p-2 hover:bg-gray-100 rounded-lg transition"
-              >
-                <X className="w-5 h-5 text-gray-600" />
-              </button>
-            </div>
-
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+      <DialogRoot
+        open={showRegionSelector}
+        onOpenChange={(e) => {
+          setShowRegionSelector(e.open);
+          if (!e.open) {
+            setSelectedCity('');
+            setSelectedRegion('');
+          }
+        }}
+      >
+        <DialogContent maxW="md">
+          <DialogHeader>
+            <DialogTitle>지역 선택</DialogTitle>
+            <DialogCloseTrigger />
+          </DialogHeader>
+          <DialogBody>
+            <VStack gap="4" align="stretch">
+              <Box>
+                <Text fontSize="sm" fontWeight="medium" color="gray.700" mb="2">
                   시/도
-                </label>
+                </Text>
                 <select
                   value={selectedCity}
                   onChange={(e) => {
                     setSelectedCity(e.target.value);
                     setSelectedRegion('');
                   }}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                  style={{
+                    width: '100%',
+                    padding: '0.75rem 1rem',
+                    border: '1px solid #e5e7eb',
+                    borderRadius: '0.5rem',
+                    fontSize: '1rem',
+                  }}
                 >
                   <option value="">시/도 선택</option>
                   {Object.keys(regions).map((city) => (
@@ -353,17 +457,23 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     </option>
                   ))}
                 </select>
-              </div>
+              </Box>
 
               {selectedCity && (
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                <Box>
+                  <Text fontSize="sm" fontWeight="medium" color="gray.700" mb="2">
                     구/군
-                  </label>
+                  </Text>
                   <select
                     value={selectedRegion}
                     onChange={(e) => setSelectedRegion(e.target.value)}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                    style={{
+                      width: '100%',
+                      padding: '0.75rem 1rem',
+                      border: '1px solid #e5e7eb',
+                      borderRadius: '0.5rem',
+                      fontSize: '1rem',
+                    }}
                   >
                     <option value="">구/군 선택</option>
                     {regions[selectedCity as keyof typeof regions]?.map((district) => (
@@ -372,35 +482,40 @@ export function Layout({ children }: { children: React.ReactNode }) {
                       </option>
                     ))}
                   </select>
-                </div>
+                </Box>
               )}
+            </VStack>
+          </DialogBody>
+          <DialogFooter>
+            <Flex gap="3" w="full">
+              <Button
+                onClick={() => {
+                  setShowRegionSelector(false);
+                  setSelectedCity('');
+                  setSelectedRegion('');
+                }}
+                variant="outline"
+                flex="1"
+              >
+                취소
+              </Button>
+              <Button
+                onClick={handleRegionChange}
+                disabled={!selectedRegion}
+                colorPalette="blue"
+                flex="1"
+              >
+                <Icon fontSize="lg">
+                  <Check />
+                </Icon>
+                변경하기
+              </Button>
+            </Flex>
+          </DialogFooter>
+        </DialogContent>
+      </DialogRoot>
 
-              <div className="pt-4 flex gap-3">
-                <button
-                  onClick={() => {
-                    setShowRegionSelector(false);
-                    setSelectedCity('');
-                    setSelectedRegion('');
-                  }}
-                  className="flex-1 px-4 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium"
-                >
-                  취소
-                </button>
-                <button
-                  onClick={handleRegionChange}
-                  disabled={!selectedRegion}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <Check className="w-5 h-5" />
-                  변경하기
-                </button>
-              </div>
-            </div>
-          </div>
-        </>
-      )}
-
-      <main>{children}</main>
-    </div>
+      <Box as="main">{children}</Box>
+    </Box>
   );
 }

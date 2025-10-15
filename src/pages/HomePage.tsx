@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { Box, Container, Heading, Text, Button, Card, Badge, HStack, VStack, Icon, IconButton, Flex, SimpleGrid } from '@chakra-ui/react';
 import { supabase, Post } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
-import { ChevronRight, TrendingUp, Clock, MapPin, ChevronLeft } from 'lucide-react';
+import { TrendingUp, Clock, MapPin, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getCurrentRegion } from '../utils/geolocation';
 
 export function HomePage() {
   const { profile } = useAuth();
-  const [searchParams] = useSearchParams();
   const [popularPosts, setPopularPosts] = useState<Post[]>([]);
   const [recentPosts, setRecentPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
@@ -16,11 +16,10 @@ export function HomePage() {
 
   useEffect(() => {
     initializeRegionAndLoadPosts();
-  }, [profile, searchParams]);
+  }, [profile]);
 
   const initializeRegionAndLoadPosts = async () => {
-    const urlRegion = searchParams.get('region');
-    let region = urlRegion || profile?.region;
+    let region = profile?.region;
 
     if (!region) {
       const gpsRegion = await getCurrentRegion();
@@ -28,8 +27,6 @@ export function HomePage() {
         setDetectedRegion(gpsRegion);
         region = gpsRegion;
       }
-    } else if (urlRegion) {
-      setDetectedRegion(urlRegion);
     }
 
     loadPosts(region || '');
@@ -37,52 +34,6 @@ export function HomePage() {
 
   const loadPosts = async (region: string) => {
     try {
-      if (!region) {
-        // 지역이 없으면 임시 샘플 데이터 표시
-        const samplePosts: Post[] = [
-          {
-            id: 'sample-1',
-            title: '서울 벚꽃 축제 개최 안내',
-            content: '올해도 어김없이 봄을 맞아 서울 곳곳에서 벚꽃 축제가 열립니다. 여의도, 석촌호수 등 주요 명소에서 다채로운 행사가 준비되어 있습니다.',
-            category: 'event',
-            region: '서울',
-            view_count: 1234,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-            is_active: true,
-            author_id: 'sample',
-          },
-          {
-            id: 'sample-2',
-            title: '부산 불꽃축제 일정 공지',
-            content: '광안리 해수욕장에서 열리는 불꽃축제가 10월에 개최됩니다. 화려한 불꽃쇼와 함께 다양한 공연이 펼쳐질 예정입니다.',
-            category: 'event',
-            region: '부산',
-            view_count: 987,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-            is_active: true,
-            author_id: 'sample',
-          },
-          {
-            id: 'sample-3',
-            title: '제주 유채꽃 축제 안내',
-            content: '제주 전역에서 유채꽃이 만개했습니다. 노란 유채꽃 물결을 배경으로 봄의 정취를 느껴보세요.',
-            category: 'event',
-            region: '제주',
-            view_count: 756,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-            is_active: true,
-            author_id: 'sample',
-          },
-        ];
-        setPopularPosts(samplePosts);
-        setRecentPosts(samplePosts);
-        setLoading(false);
-        return;
-      }
-
       const oneMonthAgo = new Date();
       oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
 
@@ -117,19 +68,19 @@ export function HomePage() {
       number: 1,
       title: '지역 선택',
       description: '관심있는 지역의 소식을 확인하세요',
-      gradient: 'from-blue-600 to-blue-500',
+      gradient: 'linear(to-r, blue.600, blue.500)',
     },
     {
       number: 2,
       title: '행사 확인',
       description: '해당 지역의 다양한 행사를 둘러보세요',
-      gradient: 'from-green-600 to-green-500',
+      gradient: 'linear(to-r, green.600, green.500)',
     },
     {
       number: 3,
       title: '키워드 알림',
       description: '관심 키워드를 설정하고 이메일 알림을 받으세요',
-      gradient: 'from-orange-600 to-orange-500',
+      gradient: 'linear(to-r, orange.600, orange.500)',
     },
   ];
 
@@ -150,197 +101,317 @@ export function HomePage() {
   };
 
   const ServiceBanner = () => (
-    <div className="relative overflow-hidden mb-20 group">
-      <div
-        className="flex transition-transform duration-500 ease-out"
-        style={{ transform: `translateX(-${currentSlide * 100}%)` }}
+    <Box position="relative" overflow="hidden" mb="20" role="group">
+      <Box
+        display="flex"
+        transition="transform 0.5s ease-out"
+        transform={`translateX(-${currentSlide * 100}%)`}
       >
         {slides.map((slide, index) => (
-          <div
+          <Box
             key={index}
-            className={`min-w-full bg-gradient-to-r ${slide.gradient} text-white py-32 px-16 flex items-center justify-center`}
+            minW="100%"
+            bgGradient={slide.gradient}
+            color="white"
+            py="32"
+            px="16"
+            display="flex"
+            alignItems="center"
+            justifyContent="center"
           >
-            <div className="max-w-3xl">
-              <h2 className="text-5xl font-bold mb-12 leading-tight">날좋아하니?당근</h2>
-              <div className="flex items-start gap-8">
-                <div className="w-24 h-24 bg-white/20 rounded-3xl flex items-center justify-center flex-shrink-0">
-                  <span className="text-5xl font-bold">{slide.number}</span>
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-4xl font-bold mb-4 leading-tight">{slide.title}</h3>
-                  <p className="text-white/90 text-2xl leading-relaxed">{slide.description}</p>
-                </div>
-              </div>
-            </div>
-          </div>
+            <Box maxW="3xl">
+              <Heading size="5xl" mb="12" lineHeight="tight">
+                날좋아하니?당근
+              </Heading>
+              <Flex gap="8" align="start">
+                <Box
+                  w="24"
+                  h="24"
+                  bg="whiteAlpha.200"
+                  rounded="3xl"
+                  display="flex"
+                  alignItems="center"
+                  justifyContent="center"
+                  flexShrink={0}
+                >
+                  <Text fontSize="5xl" fontWeight="bold">
+                    {slide.number}
+                  </Text>
+                </Box>
+                <Box flex="1">
+                  <Heading size="4xl" mb="4" lineHeight="tight">
+                    {slide.title}
+                  </Heading>
+                  <Text color="whiteAlpha.900" fontSize="2xl" lineHeight="relaxed">
+                    {slide.description}
+                  </Text>
+                </Box>
+              </Flex>
+            </Box>
+          </Box>
         ))}
-      </div>
+      </Box>
 
-      <button
+      <IconButton
         onClick={prevSlide}
-        className="absolute left-8 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center backdrop-blur-sm transition opacity-0 group-hover:opacity-100"
+        position="absolute"
+        left="8"
+        top="50%"
+        transform="translateY(-50%)"
+        w="12"
+        h="12"
+        bg="whiteAlpha.200"
+        _hover={{ bg: 'whiteAlpha.300' }}
+        rounded="full"
+        backdropFilter="blur(8px)"
+        opacity="0"
+        _groupHover={{ opacity: 1 }}
+        transition="opacity 0.2s"
+        aria-label="Previous slide"
       >
-        <ChevronLeft className="w-7 h-7 text-white" />
-      </button>
+        <Icon fontSize="xl" color="white">
+          <ChevronLeft />
+        </Icon>
+      </IconButton>
 
-      <button
+      <IconButton
         onClick={nextSlide}
-        className="absolute right-8 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center backdrop-blur-sm transition opacity-0 group-hover:opacity-100"
+        position="absolute"
+        right="8"
+        top="50%"
+        transform="translateY(-50%)"
+        w="12"
+        h="12"
+        bg="whiteAlpha.200"
+        _hover={{ bg: 'whiteAlpha.300' }}
+        rounded="full"
+        backdropFilter="blur(8px)"
+        opacity="0"
+        _groupHover={{ opacity: 1 }}
+        transition="opacity 0.2s"
+        aria-label="Next slide"
       >
-        <ChevronRight className="w-7 h-7 text-white" />
-      </button>
+        <Icon fontSize="xl" color="white">
+          <ChevronRight />
+        </Icon>
+      </IconButton>
 
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-3">
+      <HStack
+        position="absolute"
+        bottom="8"
+        left="50%"
+        transform="translateX(-50%)"
+        gap="3"
+      >
         {slides.map((_, index) => (
-          <button
+          <Box
             key={index}
+            as="button"
             onClick={() => setCurrentSlide(index)}
-            className={`h-2 rounded-full transition ${
-              currentSlide === index ? 'bg-white w-10' : 'bg-white/50 w-2'
-            }`}
+            h="2"
+            rounded="full"
+            bg={currentSlide === index ? 'white' : 'whiteAlpha.500'}
+            w={currentSlide === index ? '10' : '2'}
+            transition="all 0.2s"
           />
         ))}
-      </div>
-    </div>
+      </HStack>
+    </Box>
   );
 
   const PostCard = ({ post }: { post: Post }) => (
-    <Link
+    <Card.Root
+      as={Link}
       to={`/posts/${post.id}`}
-      className="block bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-lg transition-shadow"
+      _hover={{ shadow: 'lg' }}
+      transition="shadow 0.2s"
     >
-      <div className="flex gap-4">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-3 mb-3">
-            <h3 className="font-bold text-gray-900 line-clamp-2 flex-1 text-lg">{post.title}</h3>
-            <span
-              className={`px-2 py-1 rounded text-xs font-medium flex-shrink-0 ${
-                post.category === 'event'
-                  ? 'bg-green-100 text-green-700'
-                  : 'bg-blue-100 text-blue-700'
-              }`}
-            >
-              {post.category === 'event' ? '행사' : '소식'}
-            </span>
-          </div>
-          <p className="text-base text-gray-600 line-clamp-2 mb-4">{post.content}</p>
-          <div className="flex items-center gap-4 text-sm text-gray-500">
-            <div className="flex items-center gap-1.5">
-              <MapPin className="w-4 h-4" />
-              {post.region}
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Clock className="w-4 h-4" />
-              {new Date(post.created_at).toLocaleDateString('ko-KR')}
-            </div>
-          </div>
-        </div>
-        {post.image_url && (
-          <div className="w-32 h-32 flex-shrink-0 rounded-lg overflow-hidden bg-gray-100">
-            <img
-              src={post.image_url}
-              alt={post.title}
-              className="w-full h-full object-cover"
-            />
-          </div>
-        )}
-      </div>
-    </Link>
+      <Card.Body p="6">
+        <Flex justify="space-between" align="start" gap="3" mb="3">
+          <Heading size="lg" flex="1" noOfLines={2}>
+            {post.title}
+          </Heading>
+          <Badge
+            colorPalette={post.category === 'event' ? 'green' : 'blue'}
+            size="sm"
+          >
+            {post.category === 'event' ? '행사' : '소식'}
+          </Badge>
+        </Flex>
+        <Text color="gray.600" fontSize="md" noOfLines={2} mb="4">
+          {post.content}
+        </Text>
+        <HStack gap="4" fontSize="sm" color="gray.500">
+          <HStack gap="1.5">
+            <Icon fontSize="md">
+              <MapPin />
+            </Icon>
+            <Text>{post.region}</Text>
+          </HStack>
+          <HStack gap="1.5">
+            <Icon fontSize="md">
+              <Clock />
+            </Icon>
+            <Text>{new Date(post.created_at).toLocaleDateString('ko-KR')}</Text>
+          </HStack>
+        </HStack>
+      </Card.Body>
+    </Card.Root>
   );
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">로딩 중...</p>
-        </div>
-      </div>
+      <Flex minH="100vh" align="center" justify="center">
+        <VStack>
+          <Box
+            w="12"
+            h="12"
+            borderWidth="4px"
+            borderColor="blue.600"
+            borderTopColor="transparent"
+            rounded="full"
+            animation="spin 1s linear infinite"
+          />
+          <Text color="gray.600">로딩 중...</Text>
+        </VStack>
+      </Flex>
     );
   }
 
   const currentRegion = profile?.region || detectedRegion;
 
   return (
-    <div className="max-w-7xl mx-auto px-8 py-16">
+    <Container maxW="7xl" px="8" py="16">
       <ServiceBanner />
 
-      {detectedRegion && (
-        <div className="mb-6 bg-blue-50 border border-blue-200 rounded-xl p-4">
-          <div className="flex items-start gap-3">
-            <MapPin className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
-            <div className="flex-1">
-              <p className="text-sm text-blue-900">
-                현재 선택된 지역: <strong>{detectedRegion}</strong>
-              </p>
-              {!profile && (
-                <p className="text-xs text-blue-700 mt-1">
-                  <Link to="/signup" className="underline hover:text-blue-800">
+      {!profile && detectedRegion && (
+        <Card.Root mb="6" colorPalette="blue" variant="subtle">
+          <Card.Body p="4">
+            <Flex gap="3" align="start">
+              <Icon fontSize="lg" color="blue.600" mt="0.5" flexShrink={0}>
+                <MapPin />
+              </Icon>
+              <Box flex="1">
+                <Text fontSize="sm" color="blue.900">
+                  현재 위치가 <strong>{detectedRegion}</strong>로 감지되었습니다.
+                </Text>
+                <Text fontSize="xs" color="blue.700" mt="1">
+                  <Link to="/signup" style={{ textDecoration: 'underline' }}>
                     회원가입
                   </Link>
                   하고 관심 키워드 알림을 받아보세요!
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
+                </Text>
+              </Box>
+            </Flex>
+          </Card.Body>
+        </Card.Root>
       )}
 
       {currentRegion && (
-        <div className="mb-12 flex items-center gap-3 text-gray-700">
-          <MapPin className="w-6 h-6 text-gray-500" />
-          <span className="font-semibold text-xl">{currentRegion}</span>
-          <span className="text-gray-500 text-xl">지역의 공지사항</span>
-        </div>
+        <HStack mb="12" gap="3" color="gray.700">
+          <Icon fontSize="xl" color="gray.500">
+            <MapPin />
+          </Icon>
+          <Text fontWeight="semibold" fontSize="xl">
+            {currentRegion}
+          </Text>
+          <Text color="gray.500" fontSize="xl">
+            지역의 공지사항
+          </Text>
+        </HStack>
       )}
 
-      <section className="mb-24">
-        <div className="flex items-center justify-between mb-10">
-          <h2 className="text-4xl font-bold text-gray-900">축제 정보</h2>
-          <Link
+      <Box mb="24">
+        <Flex justify="space-between" align="center" mb="10">
+          <Heading size="4xl">축제 정보</Heading>
+          <Button
+            as={Link}
             to="/posts?sort=popular"
-            className="flex items-center gap-1 text-gray-700 hover:text-gray-900 font-semibold text-lg"
+            variant="ghost"
+            colorPalette="gray"
+            fontWeight="semibold"
+            fontSize="lg"
           >
             더보기
-            <ChevronRight className="w-6 h-6" />
-          </Link>
-        </div>
-        {popularPosts.length === 0 ? (
-          <div className="text-center py-12 bg-gray-50 rounded-xl">
-            <p className="text-gray-600">아직 공지사항이 없습니다</p>
-          </div>
+            <Icon ml="1">
+              <ChevronRight />
+            </Icon>
+          </Button>
+        </Flex>
+        {!currentRegion ? (
+          <Card.Root textAlign="center" py="12">
+            <Card.Body>
+              <Icon fontSize="3xl" color="gray.400" mb="4" mx="auto">
+                <MapPin />
+              </Icon>
+              <Text color="gray.600" mb="2">
+                지역을 설정하고 공지사항을 확인하세요
+              </Text>
+              <Button as={Link} to="/signup" colorPalette="blue" variant="solid">
+                회원가입하기
+              </Button>
+            </Card.Body>
+          </Card.Root>
+        ) : popularPosts.length === 0 ? (
+          <Card.Root textAlign="center" py="12">
+            <Card.Body>
+              <Text color="gray.600">아직 공지사항이 없습니다</Text>
+            </Card.Body>
+          </Card.Root>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} gap="6">
             {popularPosts.map((post) => (
               <PostCard key={post.id} post={post} />
             ))}
-          </div>
+          </SimpleGrid>
         )}
-      </section>
+      </Box>
 
-      <section>
-        <div className="flex items-center justify-between mb-10">
-          <h2 className="text-4xl font-bold text-gray-900">공지사항 정보</h2>
-          <Link
+      <Box>
+        <Flex justify="space-between" align="center" mb="10">
+          <Heading size="4xl">공지사항 정보</Heading>
+          <Button
+            as={Link}
             to="/posts"
-            className="flex items-center gap-1 text-gray-700 hover:text-gray-900 font-semibold text-lg"
+            variant="ghost"
+            colorPalette="gray"
+            fontWeight="semibold"
+            fontSize="lg"
           >
             더보기
-            <ChevronRight className="w-6 h-6" />
-          </Link>
-        </div>
-        {recentPosts.length === 0 ? (
-          <div className="text-center py-12 bg-gray-50 rounded-xl">
-            <p className="text-gray-600">아직 공지사항이 없습니다</p>
-          </div>
+            <Icon ml="1">
+              <ChevronRight />
+            </Icon>
+          </Button>
+        </Flex>
+        {!currentRegion ? (
+          <Card.Root textAlign="center" py="12">
+            <Card.Body>
+              <Icon fontSize="3xl" color="gray.400" mb="4" mx="auto">
+                <MapPin />
+              </Icon>
+              <Text color="gray.600" mb="2">
+                지역을 설정하고 공지사항을 확인하세요
+              </Text>
+              <Button as={Link} to="/signup" colorPalette="blue" variant="solid">
+                회원가입하기
+              </Button>
+            </Card.Body>
+          </Card.Root>
+        ) : recentPosts.length === 0 ? (
+          <Card.Root textAlign="center" py="12">
+            <Card.Body>
+              <Text color="gray.600">아직 공지사항이 없습니다</Text>
+            </Card.Body>
+          </Card.Root>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} gap="6">
             {recentPosts.map((post) => (
               <PostCard key={post.id} post={post} />
             ))}
-          </div>
+          </SimpleGrid>
         )}
-      </section>
-    </div>
+      </Box>
+    </Container>
   );
 }
