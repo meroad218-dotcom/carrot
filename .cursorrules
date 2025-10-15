@@ -1,0 +1,51 @@
+# .cursorrules
+# JIRA 키를 자동으로 넣지 않지만, 반드시 포함하도록 Cursor에 인식시키는 규칙
+
+rules:
+  - scope: commit
+    description: >
+      모든 커밋 메시지는 다음 형식을 따라야 한다:
+      [JIRA-KEY] <type>: <명령형 요약>
+      예: [S13P11B105-56] feat: 로그인 기능 추가
+      자동 추출은 하지 않으며, 사용자가 직접 이슈 키를 입력해야 한다.
+    pattern: "^(\\[[A-Za-z0-9\\-]+\\])\\s(feat|fix|docs|style|design|test|refactor|build|ci|perf|chore|rename|remove):\\s.+$"
+    examples:
+      good:
+        - "[S13P11B105-56] feat: 로그인 기능 추가"
+        - "[S13P11B105-78] fix: 비밀번호 검증 로직 수정"
+      bad:
+        - "feat: 로그인 기능 추가"
+        - "fix: login issue"
+    recommendations:
+      - JIRA 이슈 키를 항상 대괄호([])로 감싸서 메시지 맨 앞에 작성한다.
+      - 커밋 요약은 한글로, 명사형 종결로 작성한다.
+      - 메시지는 40자 내외를 권장한다.
+      - 필요 시 `- 내용` 형태로 세부 내용을 추가할 수 있다.
+  
+  - scope: commit_types
+    description: >
+      허용된 커밋 타입 목록. 반드시 아래 중 하나를 사용해야 한다.
+    values:
+      - feat
+      - fix
+      - docs
+      - style
+      - design
+      - test
+      - refactor
+      - build
+      - ci
+      - perf
+      - chore
+      - rename
+      - remove
+
+  - scope: pull_request
+    description: >
+      PR 제목도 동일한 커밋 메시지 규칙을 따른다.
+      자동 생성 시에도 JIRA 키를 수동으로 포함시켜야 한다.
+    examples:
+      good:
+        - "[S13P11B105-56] feat: 로그인 기능 추가"
+      bad:
+        - "feat: 로그인 기능 추가"

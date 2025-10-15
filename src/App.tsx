@@ -1,21 +1,26 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { Layout } from './components/Layout';
-import { HomePage } from './pages/HomePage';
-import { LoginPage } from './pages/LoginPage';
-import { SignupPage } from './pages/SignupPage';
-import { PostsPage } from './pages/PostsPage';
-import { PostDetailPage } from './pages/PostDetailPage';
-import { BookmarksPage } from './pages/BookmarksPage';
-import { KeywordsPage } from './pages/KeywordsPage';
-import { NotificationsPage } from './pages/NotificationsPage';
-import { SearchPage } from './pages/SearchPage';
-import { ProfilePage } from './pages/ProfilePage';
-import { AnnouncementsPage } from './pages/AnnouncementsPage';
-import { FestivalsPage } from './pages/FestivalsPage';
-import { AdminLoginPage } from './pages/admin/AdminLoginPage';
-import { AdminDashboard } from './pages/admin/AdminDashboard';
-import { CrawlSitesPage } from './pages/admin/CrawlSitesPage';
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+import { AuthProvider, useAuth } from "./contexts/AuthContext";
+import { Layout } from "./components/Layout";
+import { HomePage } from "./pages/HomePage";
+import { LoginPage } from "./pages/LoginPage";
+import { SignupPage } from "./pages/SignupPage";
+import { PostsPage } from "./pages/PostsPage";
+import { PostDetailPage } from "./pages/PostDetailPage";
+import { BookmarksPage } from "./pages/BookmarksPage";
+import { KeywordsPage } from "./pages/KeywordsPage";
+import { NotificationsPage } from "./pages/NotificationsPage";
+import { SearchPage } from "./pages/SearchPage";
+import { ProfilePage } from "./pages/ProfilePage";
+import { AnnouncementsPage } from "./pages/AnnouncementsPage";
+import { FestivalsPage } from "./pages/FestivalsPage";
+import { AdminLoginPage } from "./pages/admin/AdminLoginPage";
+import { AdminDashboard } from "./pages/admin/AdminDashboard";
+import { CrawlSitesPage } from "./pages/admin/CrawlSitesPage";
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -113,11 +118,9 @@ function App() {
           <Route
             path="/posts/:id"
             element={
-              <PrivateRoute>
-                <Layout>
-                  <PostDetailPage />
-                </Layout>
-              </PrivateRoute>
+              <Layout>
+                <PostDetailPage />
+              </Layout>
             }
           />
 
