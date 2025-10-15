@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { Box, Container, Flex, VStack, Heading, Text, Input, Button, Checkbox, Icon } from '@chakra-ui/react';
 import { useAuth } from '../contexts/AuthContext';
 import { LogIn } from 'lucide-react';
+import { Field } from '@chakra-ui/react';
 
 export function LoginPage() {
   const [email, setEmail] = useState('');
@@ -63,82 +65,112 @@ export function LoginPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-green-50 flex items-center justify-center px-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-600 rounded-2xl mb-4">
-            <LogIn className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">날좋아하니?당근</h1>
-          <p className="text-gray-600">지역 소식을 한눈에</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-              이메일
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-              placeholder="your@email.com"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-              비밀번호
-            </label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-              placeholder="숫자, 문자, 특수문자 8자 이상"
-            />
-          </div>
-
-          <div className="flex items-center justify-between">
-            <label className="flex items-center">
-              <input
-                type="checkbox"
-                checked={rememberEmail}
-                onChange={(e) => setRememberEmail(e.target.checked)}
-                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-              />
-              <span className="ml-2 text-sm text-gray-600">이메일 저장</span>
-            </label>
-            <Link to="/reset-password" className="text-sm text-blue-600 hover:text-blue-700">
-              비밀번호 찾기
-            </Link>
-          </div>
-
-          {error && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">
-              {error}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+    <Flex
+      minH="100vh"
+      bgGradient="linear(to-br, blue.50, green.50)"
+      align="center"
+      justify="center"
+      px="4"
+    >
+      <Box maxW="md" w="full" bg="white" rounded="2xl" shadow="xl" p="8">
+        <VStack mb="8">
+          <Flex
+            align="center"
+            justify="center"
+            w="16"
+            h="16"
+            bg="blue.600"
+            rounded="2xl"
+            mb="4"
           >
-            {loading ? '로그인 중...' : '로그인'}
-          </button>
+            <Icon fontSize="2xl" color="white">
+              <LogIn />
+            </Icon>
+          </Flex>
+          <Heading size="4xl" color="gray.900" mb="2">
+            날좋아하니?당근
+          </Heading>
+          <Text color="gray.600">지역 소식을 한눈에</Text>
+        </VStack>
 
-          <div className="text-center">
-            <span className="text-gray-600">계정이 없으신가요? </span>
-            <Link to="/signup" className="text-blue-600 font-medium hover:text-blue-700">
-              회원가입
-            </Link>
-          </div>
-        </form>
-      </div>
-    </div>
+        <Box as="form" onSubmit={handleSubmit}>
+          <VStack gap="6">
+            <Field label="이메일" required>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="your@email.com"
+                size="lg"
+              />
+            </Field>
+
+            <Field label="비밀번호" required>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="숫자, 문자, 특수문자 8자 이상"
+                size="lg"
+              />
+            </Field>
+
+            <Flex w="full" justify="space-between" align="center">
+              <Checkbox
+                checked={rememberEmail}
+                onCheckedChange={(e) => setRememberEmail(e.checked as boolean)}
+                colorPalette="blue"
+              >
+                <Text fontSize="sm" color="gray.600">
+                  이메일 저장
+                </Text>
+              </Checkbox>
+              <Link to="/reset-password">
+                <Text fontSize="sm" color="blue.600" _hover={{ color: 'blue.700' }}>
+                  비밀번호 찾기
+                </Text>
+              </Link>
+            </Flex>
+
+            {error && (
+              <Box
+                w="full"
+                p="3"
+                bg="red.50"
+                borderWidth="1px"
+                borderColor="red.200"
+                rounded="lg"
+              >
+                <Text fontSize="sm" color="red.600">
+                  {error}
+                </Text>
+              </Box>
+            )}
+
+            <Button
+              type="submit"
+              disabled={loading}
+              w="full"
+              colorPalette="blue"
+              size="lg"
+              loading={loading}
+            >
+              {loading ? '로그인 중...' : '로그인'}
+            </Button>
+
+            <Flex justify="center" gap="1">
+              <Text color="gray.600">계정이 없으신가요?</Text>
+              <Link to="/signup">
+                <Text color="blue.600" fontWeight="medium" _hover={{ color: 'blue.700' }}>
+                  회원가입
+                </Text>
+              </Link>
+            </Flex>
+          </VStack>
+        </Box>
+      </Box>
+    </Flex>
   );
 }

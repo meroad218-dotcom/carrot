@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { Box, Flex, VStack, Heading, Text, Input, Button, Checkbox, Icon, Progress, IconButton } from '@chakra-ui/react';
 import { useAuth } from '../contexts/AuthContext';
-import { UserPlus, ArrowRight, ArrowLeft, MapPin, Eye, EyeOff, User, Upload, X, Camera, ChevronRight } from 'lucide-react';
+import { UserPlus, ArrowRight, ArrowLeft, MapPin, Eye, EyeOff, User, Camera, ChevronRight } from 'lucide-react';
 import { regions } from '../data/regions';
 import { getCurrentRegion } from '../utils/geolocation';
-import { CustomSelect } from '../components/CustomSelect';
 import { supabase } from '../lib/supabase';
+import { Field } from '@chakra-ui/react';
 
 export function SignupPage() {
   const [step, setStep] = useState(1);
@@ -190,12 +191,6 @@ export function SignupPage() {
     }
   };
 
-  const handleRemoveFile = () => {
-    setSelectedFile(null);
-    setPreviewUrl('');
-    setFormData({ ...formData, profileImageUrl: '' });
-  };
-
   const uploadProfileImage = async (userId: string): Promise<string | null> => {
     if (!selectedFile) return null;
 
@@ -228,7 +223,6 @@ export function SignupPage() {
 
     if (region) {
       const [city, ...districtParts] = region.split(' ');
-      const district = districtParts.join(' ');
       setSelectedCity(city);
       setFormData({ ...formData, region });
     } else {
@@ -239,113 +233,113 @@ export function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-green-50 flex items-center justify-center px-4 py-8">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8">
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-4">
-            <div className="inline-flex items-center justify-center w-12 h-12 bg-blue-600 rounded-xl">
-              <UserPlus className="w-6 h-6 text-white" />
-            </div>
-            <span className="text-sm text-gray-600">
+    <Flex
+      minH="100vh"
+      bgGradient="linear(to-br, blue.50, green.50)"
+      align="center"
+      justify="center"
+      px="4"
+      py="8"
+    >
+      <Box maxW="md" w="full" bg="white" rounded="2xl" shadow="xl" p="8">
+        <Box mb="8">
+          <Flex justify="space-between" align="center" mb="4">
+            <Flex
+              align="center"
+              justify="center"
+              w="12"
+              h="12"
+              bg="blue.600"
+              rounded="xl"
+            >
+              <Icon fontSize="xl" color="white">
+                <UserPlus />
+              </Icon>
+            </Flex>
+            <Text fontSize="sm" color="gray.600">
               {step} / {totalSteps}
-            </span>
-          </div>
-          <div className="w-full bg-gray-200 rounded-full h-2 mb-6">
-            <div
-              className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-          <h1 className="text-2xl font-bold text-gray-900">회원가입</h1>
-        </div>
+            </Text>
+          </Flex>
+          <Progress.Root value={progress} mb="6" colorPalette="blue">
+            <Progress.Track>
+              <Progress.Range />
+            </Progress.Track>
+          </Progress.Root>
+          <Heading size="3xl" color="gray.900">
+            회원가입
+          </Heading>
+        </Box>
 
-        <div className="space-y-6">
+        <VStack gap="6">
           {step === 1 && (
             <>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  이메일 *
-                </label>
-                <input
+              <Field label="이메일" required invalid={!!errors.email} errorText={errors.email}>
+                <Input
                   type="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition ${
-                    errors.email ? 'border-red-500' : 'border-gray-300'
-                  }`}
                   placeholder="your@email.com"
+                  size="lg"
                 />
-                <div className="h-5 mt-1">
-                  {errors.email && (
-                    <p className="text-sm text-red-600">{errors.email}</p>
-                  )}
-                </div>
-              </div>
+              </Field>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  비밀번호 *
-                </label>
-                <div className="relative">
-                  <input
+              <Field label="비밀번호" required invalid={!!errors.password} errorText={errors.password}>
+                <Flex position="relative" w="full">
+                  <Input
                     type={showPassword ? 'text' : 'password'}
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className={`w-full px-4 py-3 pr-12 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition ${
-                      errors.password ? 'border-red-500' : 'border-gray-300'
-                    }`}
                     placeholder="숫자, 문자, 특수문자 8자 이상"
+                    size="lg"
+                    pr="12"
                   />
-                  <button
-                    type="button"
+                  <IconButton
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 transition"
+                    position="absolute"
+                    right="2"
+                    top="50%"
+                    transform="translateY(-50%)"
+                    variant="ghost"
+                    size="sm"
+                    aria-label="Toggle password"
                   >
-                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                  </button>
-                </div>
-                <div className="h-5 mt-1">
-                  {errors.password && (
-                    <p className="text-sm text-red-600">{errors.password}</p>
-                  )}
-                </div>
-              </div>
+                    <Icon>
+                      {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                    </Icon>
+                  </IconButton>
+                </Flex>
+              </Field>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  비밀번호 확인 *
-                </label>
-                <div className="relative">
-                  <input
+              <Field label="비밀번호 확인" required invalid={!!errors.confirmPassword} errorText={errors.confirmPassword}>
+                <Flex position="relative" w="full">
+                  <Input
                     type={showConfirmPassword ? 'text' : 'password'}
                     value={formData.confirmPassword}
                     onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                    className={`w-full px-4 py-3 pr-12 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition ${
-                      errors.confirmPassword ? 'border-red-500' : 'border-gray-300'
-                    }`}
                     placeholder="비밀번호를 다시 입력하세요"
+                    size="lg"
+                    pr="12"
                   />
-                  <button
-                    type="button"
+                  <IconButton
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 transition"
+                    position="absolute"
+                    right="2"
+                    top="50%"
+                    transform="translateY(-50%)"
+                    variant="ghost"
+                    size="sm"
+                    aria-label="Toggle confirm password"
                   >
-                    {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                  </button>
-                </div>
-                <div className="h-5 mt-1">
-                  {errors.confirmPassword && (
-                    <p className="text-sm text-red-600">{errors.confirmPassword}</p>
-                  )}
-                </div>
-              </div>
+                    <Icon>
+                      {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                    </Icon>
+                  </IconButton>
+                </Flex>
+              </Field>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  닉네임 *
-                </label>
-                <div className="flex gap-2">
-                  <input
+              <Field label="닉네임" required invalid={!!errors.nickname} errorText={errors.nickname || (nicknameChecked && !errors.nickname ? '사용 가능한 닉네임입니다' : '')}>
+                <Flex gap="2" w="full">
+                  <Input
                     type="text"
                     value={formData.nickname}
                     onChange={(e) => {
@@ -353,213 +347,248 @@ export function SignupPage() {
                       setNicknameChecked(false);
                     }}
                     maxLength={8}
-                    className={`flex-1 px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition ${
-                      errors.nickname ? 'border-red-500' : 'border-gray-300'
-                    }`}
                     placeholder="특수문자 제외, 최대 8자"
+                    size="lg"
+                    flex="1"
                   />
-                  <button
-                    type="button"
+                  <Button
                     onClick={handleCheckNickname}
                     disabled={!formData.nickname || !validateNickname(formData.nickname)}
-                    className="px-4 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+                    variant="outline"
+                    size="lg"
+                    flexShrink="0"
                   >
                     중복확인
-                  </button>
-                </div>
-                <div className="h-5 mt-1">
-                  {errors.nickname && (
-                    <p className="text-sm text-red-600">{errors.nickname}</p>
-                  )}
-                  {nicknameChecked && !errors.nickname && (
-                    <p className="text-sm text-green-600">사용 가능한 닉네임입니다</p>
-                  )}
-                </div>
-              </div>
+                  </Button>
+                </Flex>
+              </Field>
             </>
           )}
 
           {step === 2 && (
             <>
-              <div className="text-center mb-6">
-                <label className="relative inline-block cursor-pointer group">
-                  <div className="relative">
+              <VStack mb="6" w="full">
+                <Box as="label" position="relative" cursor="pointer" role="group">
+                  <Box position="relative">
                     {!previewUrl ? (
-                      <div className="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center">
-                        <User className="w-12 h-12 text-blue-600" />
-                      </div>
+                      <Flex
+                        w="24"
+                        h="24"
+                        bg="blue.100"
+                        rounded="full"
+                        align="center"
+                        justify="center"
+                      >
+                        <Icon fontSize="3xl" color="blue.600">
+                          <User />
+                        </Icon>
+                      </Flex>
                     ) : (
-                      <div className="w-24 h-24 rounded-full overflow-hidden">
+                      <Box w="24" h="24" rounded="full" overflow="hidden">
                         <img
                           src={previewUrl}
                           alt="프로필 미리보기"
-                          className="w-full h-full object-cover"
+                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                         />
-                      </div>
+                      </Box>
                     )}
-                    <div className="absolute bottom-0 right-0 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center border-2 border-white group-hover:bg-blue-700 transition">
-                      <Camera className="w-4 h-4 text-white" />
-                    </div>
-                  </div>
+                    <Flex
+                      position="absolute"
+                      bottom="0"
+                      right="0"
+                      w="8"
+                      h="8"
+                      bg="blue.600"
+                      rounded="full"
+                      align="center"
+                      justify="center"
+                      borderWidth="2px"
+                      borderColor="white"
+                      _groupHover={{ bg: 'blue.700' }}
+                    >
+                      <Icon fontSize="md" color="white">
+                        <Camera />
+                      </Icon>
+                    </Flex>
+                  </Box>
                   <input
                     type="file"
-                    className="hidden"
+                    hidden
                     accept="image/*"
                     onChange={handleFileSelect}
                   />
-                </label>
-                <h2 className="text-xl font-semibold text-gray-900 mb-2 mt-4">프로필 설정</h2>
-                <p className="text-sm text-gray-600">프로필을 꾸며보세요 (선택사항)</p>
-              </div>
+                </Box>
+                <Heading size="2xl" color="gray.900" mt="4">
+                  프로필 설정
+                </Heading>
+                <Text fontSize="sm" color="gray.600">
+                  프로필을 꾸며보세요 (선택사항)
+                </Text>
+              </VStack>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  프로필 소개
-                </label>
+              <Field label="프로필 소개">
                 <textarea
                   value={formData.profileDescription}
                   onChange={(e) => setFormData({ ...formData, profileDescription: e.target.value })}
                   rows={3}
                   maxLength={200}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none"
                   placeholder="자신을 소개해주세요"
+                  style={{
+                    width: '100%',
+                    padding: '0.75rem 1rem',
+                    border: '1px solid #e5e7eb',
+                    borderRadius: '0.5rem',
+                    fontSize: '1rem',
+                    resize: 'none',
+                  }}
                 />
-                <p className="text-xs text-gray-500 mt-1 text-right">
+                <Text fontSize="xs" color="gray.500" mt="1" textAlign="right">
                   {formData.profileDescription.length} / 200
-                </p>
-              </div>
+                </Text>
+              </Field>
 
-              <div>
-                <label className="flex items-start space-x-3 p-4 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition">
-                  <input
-                    type="checkbox"
-                    checked={formData.emailNotifications}
-                    onChange={(e) =>
-                      setFormData({ ...formData, emailNotifications: e.target.checked })
-                    }
-                    className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 mt-0.5"
-                  />
-                  <div>
-                    <span className="block font-medium text-gray-900 mb-1">이메일 알림 허용</span>
-                    <span className="text-sm text-gray-600">
+              <Box w="full" p="4" bg="gray.50" rounded="lg">
+                <Checkbox
+                  checked={formData.emailNotifications}
+                  onCheckedChange={(e) =>
+                    setFormData({ ...formData, emailNotifications: e.checked as boolean })
+                  }
+                  colorPalette="blue"
+                >
+                  <VStack align="start" gap="1">
+                    <Text fontWeight="medium" color="gray.900">
+                      이메일 알림 허용
+                    </Text>
+                    <Text fontSize="sm" color="gray.600">
                       관심 키워드와 관련된 새로운 소식을 이메일로 받아보세요
-                    </span>
-                  </div>
-                </label>
-              </div>
+                    </Text>
+                  </VStack>
+                </Checkbox>
+              </Box>
             </>
           )}
 
           {step === 3 && (
-            <>
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <label className="block text-sm font-medium text-gray-700">
-                    관심 지역 *
-                  </label>
-                  <button
-                    type="button"
-                    onClick={handleDetectLocation}
-                    disabled={detectingLocation}
-                    className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 font-medium disabled:opacity-50"
-                  >
-                    <MapPin className="w-4 h-4" />
-                    {detectingLocation ? '감지 중...' : '현재 위치'}
-                  </button>
-                </div>
-                <CustomSelect
-                  value={selectedCity}
-                  onChange={(value) => {
-                    setSelectedCity(value);
-                    setFormData({ ...formData, region: '' });
-                  }}
-                  options={[
-                    { value: '', label: '시/도 선택' },
-                    ...Object.keys(regions).map((city) => ({
-                      value: city,
-                      label: city,
-                    })),
-                  ]}
-                  placeholder="시/도 선택"
-                  className="mb-3"
-                />
+            <Field label="관심 지역" required invalid={!!errors.region} errorText={errors.region}>
+              <Flex justify="space-between" align="center" mb="2">
+                <Button
+                  onClick={handleDetectLocation}
+                  disabled={detectingLocation}
+                  variant="ghost"
+                  colorPalette="blue"
+                  size="sm"
+                >
+                  <Icon fontSize="md">
+                    <MapPin />
+                  </Icon>
+                  {detectingLocation ? '감지 중...' : '현재 위치'}
+                </Button>
+              </Flex>
+              <select
+                value={selectedCity}
+                onChange={(e) => {
+                  setSelectedCity(e.target.value);
+                  setFormData({ ...formData, region: '' });
+                }}
+                style={{
+                  width: '100%',
+                  padding: '0.75rem 1rem',
+                  border: '1px solid #e5e7eb',
+                  borderRadius: '0.5rem',
+                  fontSize: '1rem',
+                  marginBottom: '0.75rem',
+                }}
+              >
+                <option value="">시/도 선택</option>
+                {Object.keys(regions).map((city) => (
+                  <option key={city} value={city}>
+                    {city}
+                  </option>
+                ))}
+              </select>
 
-                {selectedCity && (
-                  <CustomSelect
-                    value={formData.region}
-                    onChange={(value) => setFormData({ ...formData, region: value })}
-                    options={[
-                      { value: '', label: '구/군 선택' },
-                      ...regions[selectedCity as keyof typeof regions]?.map((district) => ({
-                        value: `${selectedCity} ${district}`,
-                        label: district,
-                      })) || [],
-                    ]}
-                    placeholder="구/군 선택"
-                    error={!!errors.region}
-                  />
-                )}
-                <div className="h-5 mt-1">
-                  {errors.region && (
-                    <p className="text-sm text-red-600">{errors.region}</p>
-                  )}
-                  {!errors.region && !formData.region && selectedCity && (
-                    <p className="text-sm text-gray-600">구/군을 선택해주세요</p>
-                  )}
-                </div>
-              </div>
-            </>
+              {selectedCity && (
+                <select
+                  value={formData.region}
+                  onChange={(e) => setFormData({ ...formData, region: e.target.value })}
+                  style={{
+                    width: '100%',
+                    padding: '0.75rem 1rem',
+                    border: '1px solid #e5e7eb',
+                    borderRadius: '0.5rem',
+                    fontSize: '1rem',
+                  }}
+                >
+                  <option value="">구/군 선택</option>
+                  {regions[selectedCity as keyof typeof regions]?.map((district) => (
+                    <option key={district} value={`${selectedCity} ${district}`}>
+                      {district}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
           )}
 
-          <div className="space-y-3">
+          <VStack gap="3" w="full">
             {step === 2 && (
-              <div className="flex justify-end">
-                <button
-                  type="button"
+              <Flex justify="flex-end" w="full">
+                <Button
                   onClick={handleNext}
                   disabled={loading}
-                  className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 transition py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  variant="ghost"
+                  colorPalette="gray"
+                  size="sm"
                 >
                   건너뛰기
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
+                  <Icon ml="1">
+                    <ChevronRight />
+                  </Icon>
+                </Button>
+              </Flex>
             )}
-            <div className="flex gap-3">
+            <Flex gap="3" w="full">
               {step > 1 && (
-                <button
-                  type="button"
+                <Button
                   onClick={() => setStep(step - 1)}
-                  className="flex-1 flex items-center justify-center gap-2 bg-gray-100 text-gray-700 py-3 rounded-lg font-medium hover:bg-gray-200 transition"
+                  variant="outline"
+                  flex="1"
+                  size="lg"
                 >
-                  <ArrowLeft className="w-5 h-5" />
+                  <Icon fontSize="lg">
+                    <ArrowLeft />
+                  </Icon>
                   이전
-                </button>
+                </Button>
               )}
-              <button
-                type="button"
+              <Button
                 onClick={handleNext}
                 disabled={
                   loading ||
                   (step === 1 && !isStep1Valid()) ||
                   (step === 3 && !isStep3Valid())
                 }
-                className="flex-1 flex items-center justify-center gap-2 bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                colorPalette="blue"
+                flex="1"
+                size="lg"
+                loading={loading}
               >
                 {loading ? (uploadingImage ? '업로드 중...' : '처리 중...') : step === totalSteps ? '가입완료' : '다음'}
-                {step < totalSteps && <ArrowRight className="w-5 h-5" />}
-              </button>
-            </div>
-          </div>
+                {step < totalSteps && <Icon ml="1" fontSize="lg"><ArrowRight /></Icon>}
+              </Button>
+            </Flex>
+          </VStack>
 
-          <div className="text-center">
-            <span className="text-gray-600">이미 계정이 있으신가요? </span>
-            <Link to="/login" className="text-blue-600 font-medium hover:text-blue-700">
-              로그인
+          <Flex justify="center" gap="1">
+            <Text color="gray.600">이미 계정이 있으신가요?</Text>
+            <Link to="/login">
+              <Text color="blue.600" fontWeight="medium" _hover={{ color: 'blue.700' }}>
+                로그인
+              </Text>
             </Link>
-          </div>
-        </div>
-      </div>
-    </div>
+          </Flex>
+        </VStack>
+      </Box>
+    </Flex>
   );
 }
